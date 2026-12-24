@@ -1,15 +1,298 @@
 # Rastgele sayılar
 
 Kripto işlemlerinde normal random sayı üretmek yerine kriptoloji için yazılmış random sayı üretme kütüphaneleri kullanılmalıdır.
-Python için **secrets** modülü bu amaçla tanımlanmıştır.
+Bu bölümde bunun nedenini, yanlış yapıldığında neler olduğunu ve doğrusunun nasıl yapılacağını göreceğiz.
 
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- "Rastgele görünen" ile "tahmin edilemez" arasındaki farkı açıklamak.
+- Bir anahtarın veya parolanın entropisini hesaplamak.
+- Gerçek rastgele, sözde rastgele ve kriptografik olarak güvenli üreteçleri ayırt etmek.
+- Saatle başlatılan bir üretecin neden güvensiz olduğunu göstermek.
+- Kendi programınızda doğru modülü seçmek.
+
+## Neden bu kadar önemli? {#rastgele-neden}
+
+Girişte gördüğümüz Kerckhoffs ilkesine göre algoritma herkese açıktır, gizli olan yalnızca anahtardır.
+Öyleyse Elmas anahtarı **tahmin edebiliyorsa** en iyi şifre bile işe yaramaz.
+
+Kriptografide rastgele sayılar her yerdedir:
+
+| Nerede? | Tahmin edilirse ne olur? |
+|---|---|
+| Şifreleme anahtarı | Bütün mesajlar okunur |
+| Parola sıfırlama kodu, oturum çerezi | Hesap ele geçirilir |
+| Sayısal imzadaki rastgele değer | Özel anahtar bulunur |
+| Parola tuzu, başlatma vektörü | Koruma zayıflar |
+
+## "Rastgele" ne demek? {#rastgele-ne-demek}
+
+Kriptografide iki koşul birlikte aranır:
+
+1. **Düzgün dağılım:** Her değer eşit olasılıkla çıkar.
+2. **Tahmin edilemezlik:** Önceki bütün çıktıları bilen biri bile sonrakini tahmin edemez.
+
+Birincisi oyunlar ve benzetimler için yeterlidir.
+Güvenlik için ikincisi de şarttır.
+
+Küçük bir örnek aradaki farkı gösterir.
+Aşağıdaki üreteç, 0 ile 15 arasındaki sayıları üretir:
+
+$$x_{\text{yeni}} = (5 \cdot x + 3) \bmod 16$$
+
+7'den başlarsa çıktısı şöyledir:
+
+$$6, 1, 8, 11, 10, 5, 12, 15, 14, 9, 0, 3, 2, 13, 4, 7, \ldots$$
+
+16 sayının her biri tam bir kez çıkıyor, yani dağılım kusursuz.
+Ama kuralı bilen Elmas, tek bir çıktıyı görünce geri kalanın **hepsini** bilir.
+
+### Alıştırma: sonraki sayı {#rastgele-alistirma-uretec}
+
+Üreteç $x_{\text{yeni}} = (5 \cdot x + 1) \bmod 16$ olsun.
+Elmas son çıktının 9 olduğunu görüyor.
+
+1. Sonraki üç çıktı nedir?
+2. Üretecin modülü 16 yerine $2^{48}$ olsaydı güvenli olur muydu?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $5 \cdot 9 + 1 = 46 \equiv 14$, $5 \cdot 14 + 1 = 71 \equiv 7$, $5 \cdot 7 + 1 = 36 \equiv 4$.
+2. Hayır.
+   Durum bilindiği sürece sonraki çıktı yine tek bir çarpma ve toplamayla bulunur.
+   Java'nın `java.util.Random` sınıfı tam da böyle 48 bitlik bir üreteçtir ve birkaç çıktıdan durumu hesaplanabilir.
+:::
+
+## Entropi: belirsizliği ölçmek {#rastgele-entropi}
+
+**Entropi**, bir değerin ne kadar belirsiz olduğunu bit olarak ölçer.
+$N$ olasılığın hepsi eşitse:
+
+$$H = \log_2 N$$
+
+| Değer | Olasılık sayısı | Entropi |
+|---|---|---|
+| Yazı tura | 2 | 1 bit |
+| Zar | 6 | Yaklaşık 2,6 bit |
+| 6 haneli rastgele PIN | $10^6$ | Yaklaşık 20 bit |
+| 12 karakterli rastgele parola (harf ve rakam) | $62^{12}$ | Yaklaşık 71 bit |
+| AES-128 anahtarı | $2^{128}$ | 128 bit |
+
+Entropi, değerin **uzunluğuna değil nasıl seçildiğine** bağlıdır.
+`Parola1234` on karakterdir, ama yaygın parola listelerinin başlarında olduğu için entropisi çok düşüktür.
+İnsanlar rastgele seçim yapamaz, bu işi bilgisayara bırakmak gerekir.
+
+### Alıştırma: kaç bit? {#rastgele-alistirma-entropi}
+
+1. Bir madeni para 8 kez atılıp sonuç anahtar yapılırsa entropi kaç bittir?
+2. Bir site, 20 harf ve rakamdan oluşan kodları içinde bulunulan **saniyeden** üretiyor.
+   Elmas kodun son bir saatte üretildiğini biliyor.
+   Kodun entropisi yaklaşık kaç bittir?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $2^8 = 256$ olasılık vardır, yani 8 bit.
+2. Bir saatte 3600 saniye vardır: $\log_2 3600 \approx 12$ bit.
+   Kod gerçekten rastgele seçilseydi $62^{20}$ olasılık, yani yaklaşık 119 bit olurdu.
+   Uzun görünmesi hiçbir şey kazandırmıyor.
+:::
+
+## Üç tür üreteç {#rastgele-turler}
+
+| Tür | Kaynağı | Tahmin edilebilir mi? | Kullanımı |
+|---|---|---|---|
+| **Gerçek rastgele (TRNG)** | Fiziksel olaylar: ısıl gürültü, zamanlama | Hayır | Tohum üretmek |
+| **Sözde rastgele (PRNG)** | Bir tohum ve basit bir formül | **Evet** | Oyun, benzetim, istatistik |
+| **Kriptografik olarak güvenli (CSPRNG)** | Gizli bir tohum ve kriptografik bir algoritma | Pratikte hayır | Anahtar, nonce, kod, çerez |
+
+**Tohum** (*seed*), üretecin başlangıç değeridir.
+Aynı tohum her zaman aynı sayıları verir.
+
+Gerçek rastgelelik yavaş toplanır.
+Bu yüzden uygulamada ikisi birleştirilir: fiziksel kaynaklardan kısa ve gizli bir tohum alınır, CSPRNG bu tohumdan istenen kadar sayı üretir.
+
+### İşletim sistemi bu işi yapar
+
+{{< include diagrams/rastgele-isletim-sistemi.mermaid >}}
+
+İşletim sistemi donanım olaylarından sürekli entropi toplar ve kendi CSPRNG'sini besler.
+Programlama dillerindeki güvenli modüller, sayıları doğrudan buradan alır.
+Kendi üretecinizi yazmanıza da tohum seçmenize de gerek yoktur.
+
+## Doğru araç {#rastgele-dogru-arac}
+
+Python için **secrets** modülü bu amaçla tanımlanmıştır.
 
 {{< include tables/table-python-secrets-members.md >}}
 
+```python
+import secrets
+
+anahtar = secrets.token_bytes(32)       # 256 bitlik anahtar
+kod = secrets.token_urlsafe(32)         # parola sıfırlama bağlantısı
+zar = secrets.randbelow(6) + 1          # 1-6 arası
+```
 
 Diğer dillerde benzer sınıflar bulunmaktadır.
 
-- Java:  java.security.SecureRandom 
+- Java: java.security.SecureRandom
 - C#/.NET: System.Security.Cryptography.RandomNumberGenerator
 
+| Dil | Güvenlik için kullanmayın | Kullanın |
+|---|---|---|
+| Python | `random` | `secrets` |
+| Java | `java.util.Random`, `Math.random()` | `SecureRandom` |
+| C#/.NET | `System.Random` | `RandomNumberGenerator` |
+| JavaScript | `Math.random()` | `crypto.getRandomValues()` |
 
+## Sık yapılan üç hata {#rastgele-hatalar}
+
+### Hata 1: saati tohum olarak kullanmak
+
+Bir site, parola sıfırlama kodlarını o anki saniyeyi tohum yaparak üretiyor.
+Kod 20 karakter uzunluğunda ve tamamen rastgele görünüyor.
+
+```{.python code-line-numbers="true"}
+{{< include src/rastgele_tohum_tahmini.py >}}
+```
+
+Çıktı:
+
+```text
+kodun uzunlugu: 20
+aday sayisi  : 3600
+kod bulundu  : True
+```
+
+Elmas'ın $62^{20}$ kodu denemesi gerekmedi, 3600 aday yetti.
+Mikrosaniye kullanmak ya da saate işlem numarasını eklemek de sorunu çözmez, yalnızca aday sayısını biraz artırır.
+
+### Hata 2: `random` modülünü kullanmak
+
+Python'un `random` modülü, Mersenne Twister adlı bir PRNG kullanır.
+İç durumu 624 tane 32 bitlik sayıdan oluşur ve her çıktı bu sayılardan birinin geri alınabilir biçimde karıştırılmış hâlidir.
+
+Aşağıda bir çekiliş sitesi `random` kullanıyor.
+Tohumu bu kez işletim sistemi seçiyor, yani tahmin edilemez.
+
+```{.python code-line-numbers="true"}
+{{< include src/rastgele_klonlama.py >}}
+```
+
+Çıktı:
+
+```text
+sonraki 6 sayi bilindi: True
+```
+
+Elmas 624 çıktıyı görünce üretecin bir **kopyasını** çıkardı ve sonraki çekilişi önceden bildi.
+İyi bir tohum, kötü bir üreteci kurtarmaz.
+
+### Hata 3: `%` ile sapma oluşturmak
+
+0-99 arası bir sayı için rastgele bir baytın 100'e bölümünden kalanı almak doğal görünür.
+Ama 256, 100'e tam bölünmez.
+
+```{.python code-line-numbers="true"}
+{{< include src/rastgele_modulo.py >}}
+```
+
+Çıktı:
+
+```text
+0-55 arasi : {3} bayt
+56-99 arasi: {2} bayt
+0-55 orani: hatali 0.66, adil 0.56, randbelow 0.56
+```
+
+0-55 arasındaki sayılar üçer bayttan, diğerleri ikişer bayttan geliyor.
+Yani bazı sayılar **1,5 kat** daha sık çıkıyor.
+
+Çözüm, fazlalığı atıp yeniden denemektir.
+`secrets.randbelow` bunu sizin yerinize yapar.
+
+## Gerçek olaylar {#rastgele-olaylar}
+
+| Olay | Rastgelelikteki hata | Sonuç |
+|---|---|---|
+| **Netscape (1995)** | Tohum: saat ve işlem numaraları | Güvenli bağlantılar çözülebildi |
+| **Debian OpenSSL (2006-2008)** | Tohum: yalnızca işlem numarası | Yalnızca 32.768 olası tohum |
+| **PlayStation 3 (2010)** | Rastgele olması gereken sayı tekrarlandı | Sony'nin imza anahtarı bulundu |
+| **Dual_EC_DRBG (2013)** | Standart üreteçte arka kapı şüphesi | Standarttan çıkarıldı |
+| **eMudhra (2026)** | Özel anahtarlar 256'dan küçüktü | Sertifikalar iptal edildi |
+
+### Netscape (1995)
+
+İlk yaygın tarayıcılardan Netscape, güvenli bağlantı anahtarlarını saatten ve iki işlem numarasından türetiyordu.
+Ian Goldberg ve David Wagner programı inceleyip bunu ortaya çıkardı.
+Aynı bilgisayarda hesabı olan biri işlem numaralarını kolayca görebiliyor, bağlantının saatini de ağdan öğrenebiliyordu.
+Geriye denenecek az sayıda aday kalıyordu.
+
+### Debian OpenSSL (2006-2008) {#rastgele-debian}
+
+Debian'da OpenSSL paketine yapılan bir değişiklik, tohuma rastgele veri katan kodu devre dışı bıraktı.
+Geriye değişken olarak yalnızca işlem numarası kaldı, o da en fazla 32.768 farklı değer alıyordu.
+
+Anahtarlar 1024 veya 2048 bit uzunluğundaydı ve sıradan görünüyordu, ama belirli bir tür ve boyut için olası anahtarların **hepsi** önceden hesaplanabiliyordu.
+Hata yaklaşık 20 ay fark edilmedi.
+Debian ve Ubuntu gibi sistemlerde bu sürede üretilen SSH ve SSL anahtarlarının yenilenmesi gerekti.
+
+### PlayStation 3 (2010) {#rastgele-ps3}
+
+PlayStation 3 yalnızca Sony'nin imzasını taşıyan yazılımı çalıştırıyordu.
+Kullanılan imza algoritması (ECDSA), her imzada **yeni ve gizli** bir rastgele sayı ister.
+Sony'nin imzalarında ise aynı sayı tekrar kullanılmıştı.
+
+Aynı sayıyla atılmış iki imza, özel anahtarı basit bir denklemle ele verir.
+Araştırmacılar 2010'da Sony'nin özel anahtarını bu yolla hesaplayabildiklerini gösterdi.
+Hesabın ayrıntısını sayısal imzalar bölümünde kendiniz yapacaksınız.
+
+### Dual_EC_DRBG (2013)
+
+Bu üreteç, ABD standartlar kurumu NIST'in önerdiği CSPRNG'lerden biriydi.
+İçinde nereden geldiği açıklanmayan iki sabit vardı.
+Dan Shumow ve Niels Ferguson 2007'de, bu sabitler arasındaki gizli ilişkiyi bilen birinin sonraki çıktıları hesaplayabileceğini gösterdi.
+
+2013'te basına sızan NSA belgeleri şüpheyi güçlendirdi.
+NIST aynı yıl üretecin kullanılmamasını önerdi, 2014'te de standarttan çıkardı.
+Ders: bir üretecin çıktısı rastgele **görünse** bile, tasarımı açık ve sabitleri açıklanabilir olmalıdır.
+
+### eMudhra (2026) {#rastgele-emudhra}
+
+Ekim 2026'da bir araştırmacı, sertifika otoritesi eMudhra'nın sekiz ara sertifikasının özel anahtarlarını buldu.
+Hepsi 256'dan küçüktü: 4, 56, 66, 115, 155, 156, 230 ve 237.
+Oysa her biri 384 bitlik rastgele bir sayı olmalıydı.
+
+Şirketin açıklamasına göre, anahtar üretimindeki bir betik hatası ikinci bir zayıf anahtar seti üretmiş ve yanlışlıkla bu set kullanılmıştı.
+Açık anahtarlar uzun ve sıradan göründüğü için hata yaklaşık 18 ay fark edilmedi.
+Sertifikalar iptal edildi.
+Bu anahtarı bulan kodu da sayısal imzalar bölümünde göreceğiz.
+
+### Ortak ders
+
+Bu olaylarda RSA'nın, eliptik eğrilerin ya da şifrelerin matematiği kırılmadı.
+Kırılan, anahtarın **nasıl seçildiğiydi**.
+
+Hatalar uzun süre fark edilmedi, çünkü zayıf bir anahtar dışarıdan güçlü bir anahtar gibi görünür.
+Çıktıya bakarak rastgeleliği kanıtlamak mümkün değildir, doğru yöntemi baştan kullanmak gerekir.
+
+## Bölüm özeti {#rastgele-bolum-ozeti}
+
+- **Tahmin edilemezlik:** Düzgün dağılım yetmez, sonraki değer bilinememelidir.
+- **Entropi:** Değerin uzunluğuna değil, kaç olasılık arasından seçildiğine bağlıdır.
+- **CSPRNG:** Gizli bir tohumdan güvenli sayılar üretir, tohumu işletim sistemi sağlar.
+- **Doğru araç:** Python'da `secrets`, Java'da `SecureRandom` kullanılır.
+- **Üç hata:** Saatten tohum üretmek, `random` kullanmak ve `%` ile sapma oluşturmak.
+- **Olayların dersi:** Kriptografi çoğu zaman matematikten değil, kötü rastgelelikten kırılır.
+
+## İleri okuma {#rastgele-ileri-okuma}
+
+- N. Ferguson, B. Schneier, T. Kohno, *Cryptography Engineering*
+- [Python `secrets` belgesi](https://docs.python.org/3/library/secrets.html)
+- NIST SP 800-90A, 800-90B ve 800-90C: rastgele sayı üreteçleri
+- I. Goldberg, D. Wagner (1996), [Randomness and the Netscape Browser](https://people.eecs.berkeley.edu/~daw/papers/ddj-netscape.html)
+- H. D. Moore (2008), [Debian OpenSSL Predictable PRNG](https://hdm.io/tools/debian-openssl/)
+- NIST (2014), [Dual_EC_DRBG'nin standarttan çıkarılması](https://nist.gov/news-events/news/2014/04/nist-removes-cryptography-algorithm-random-number-generator-recommendations)
+- eMudhra olayı: [şirketin açıklaması](https://emudhra.com/en/post/certificate-security-incident)

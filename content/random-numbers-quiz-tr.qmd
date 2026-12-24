@@ -45,6 +45,53 @@ B) `Math.random()`
 C) `java.security.SecureRandom`
 D) `System.currentTimeMillis()`
 
+**Soru 6**
+
+Rastgele seçilmiş 6 haneli bir PIN'in entropisi yaklaşık kaç bittir?
+
+A) 6
+B) 20
+C) 48
+D) 128
+
+**Soru 7**
+
+Bir üretecin çıktıları düzgün dağılıyor, ama Elmas bir çıktıdan sonrakini hesaplayabiliyor.
+Bu üreteç için hangisi doğrudur?
+
+A) Güvenlik için kullanılamaz, çünkü tahmin edilebilir
+B) Güvenlidir, çünkü her değer eşit olasılıkla çıkar
+C) Yalnızca anahtar üretmek için uygundur
+D) Tohumu uzatılırsa güvenli olur
+
+**Soru 8**
+
+Bir site 20 karakterlik kodları, saniye cinsinden saati tohum yaparak üretiyor.
+Elmas kodun son bir saatte üretildiğini biliyorsa en fazla kaç aday denemesi gerekir?
+
+A) $62^{20}$
+B) $2^{128}$
+C) 60
+D) 3600
+
+**Soru 9**
+
+Rastgele bir baytın (0-255) 100'e bölümünden kalan alınırsa ne olur?
+
+A) Bütün sayılar eşit sıklıkta çıkar
+B) 0-55 arasındaki sayılar daha sık çıkar
+C) 56-99 arasındaki sayılar daha sık çıkar
+D) Yalnızca çift sayılar çıkar
+
+**Soru 10**
+
+Debian OpenSSL, PlayStation 3 ve eMudhra olaylarının ortak noktası nedir?
+
+A) Anahtar seçimi ya da rastgelelik hatalıydı, matematik kırılmadı
+B) RSA çarpanlarına ayrılarak kırıldı
+C) Kuantum bilgisayar kullanıldı
+D) Kullanıcılar kısa parola seçmişti
+
 ## Quiz Cevaplar {#rastgele-quiz-cevaplar .unnumbered}
 
 1. C: `random` modülünün çıktıları tahmin edilebilir, güvenlik için tasarlanmamıştır.
@@ -52,3 +99,8 @@ D) `System.currentTimeMillis()`
 3. D: Aralık $[0, n)$ biçimindedir, 6 dahil değildir.
 4. B: Değer hem URL içinde kullanılabilir hem de tahmin edilemeyecek kadar uzundur.
 5. C: C#/.NET'teki karşılığı `RandomNumberGenerator` sınıfıdır.
+6. B: $\log_2 10^6 \approx 20$, bu kadar olasılık kolayca denenebilir.
+7. A: Düzgün dağılım yetmez, tahmin edilemezlik de gerekir.
+8. D: Bir saatte 3600 saniye vardır, kodun uzunluğu bunu değiştirmez.
+9. B: Bu sayılar üçer, diğerleri ikişer bayttan gelir.
+10. A: Bu yüzden anahtarlar her zaman güvenli bir üreteçle seçilmelidir.

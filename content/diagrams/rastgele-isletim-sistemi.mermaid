@@ -1,0 +1,10 @@
+
+```{mermaid}
+flowchart TB
+    A["Donanım olayları<br/>(kesme, disk ve ağ zamanları)"] --> H["Entropi havuzu<br/>(işletim sistemi)"]
+    B["İşlemcideki rastgele<br/>sayı üreteci"] --> H
+    H -->|"tohum"| C["CSPRNG<br/>(işletim sistemi)"]
+    C --> D["Python: secrets"]
+    C --> E["Java: SecureRandom"]
+    C --> F["C#: RandomNumberGenerator"]
+```
