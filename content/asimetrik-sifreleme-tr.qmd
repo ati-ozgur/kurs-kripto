@@ -1,0 +1,522 @@
+# Asimetrik Şifreleme
+
+Bu bölümde, daha önce hiç gizli bir anahtar paylaşmamış iki tarafın nasıl güvenli iletişim kurabildiğini göreceğiz.
+
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- Asimetrik şifrelemenin hangi problemi çözdüğünü ve simetrik şifrelemeden farkını açıklamak.
+- Küçük sayılarla RSA anahtarı üretmek, şifrelemek ve şifre çözmek.
+- Python'da RSA'yı güvenli bir kütüphane ile kullanmak.
+- Sertifika, TLS ve kuantum tehdidi açısından hangi algoritmanın nerede kullanıldığını değerlendirmek.
+
+## Günlük hayatta asimetrik şifreleme
+
+| Alan | Kullanım |
+|---|---|
+| **HTTPS** | Sunucunun kimliği sertifika ile, oturum anahtarı ECDHE ile kurulur |
+| **Mesajlaşma** | WhatsApp ve Signal'de uçtan uca şifreleme için açık anahtarlar kullanılır |
+| **e-İmza** | e-Devlet, mobil imza ve resmî belgeler |
+| **Banka kartı** | Çipli kartın sahte olmadığı doğrulanır |
+| **SSH ve GitHub** | Sunucuya parola yerine anahtar çifti ile giriş yapılır |
+| **Güncellemeler** | İşletim sistemi, güncellemenin üreticiden geldiğini imzayla doğrular |
+| **Kimlik ve pasaport** | Çipteki veriler devlet tarafından imzalanmıştır |
+| **Kripto paralar** | İşlemler eliptik eğri imzasıyla onaylanır |
+
+Bu örneklerin ortak noktası, tanımadığımız bir tarafla güvenli iletişim kurmaktır.
+Bankanızla ya da bir web sitesiyle daha önce buluşup gizli bir parola belirlemediniz.
+
+Güvenli iletişimin dört hedefi vardır:
+
+- **Gizlilik:** Mesajı yalnızca alıcı okuyabilmeli.
+- **Kimlik doğrulama:** Karşımızdaki gerçekten iddia ettiği kişi olmalı.
+- **Bütünlük:** Mesaj yolda değiştirilmemiş olmalı.
+- **İnkâr edilemezlik:** Gönderen, mesajı gönderdiğini inkâr edememeli.
+
+Simetrik yöntemler tek başına inkâr edilemezlik sağlayamaz, çünkü aynı anahtar iki tarafta da vardır.
+
+## Neden asimetrik şifreleme?
+
+### Anahtar dağıtım problemi
+
+Simetrik şifrelemede Ayşe ile Burak aynı $K$ anahtarını kullanır.
+AES çok hızlı ve güvenlidir, ama bir soru açıkta kalır: Ayşe ile Burak bu anahtarı **ilk kez** nasıl paylaşacak?
+Kanalı dinleyen Elmas her şeyi gördüğü için anahtar açık olarak gönderilemez.
+
+Kişi sayısı arttıkça ikinci bir sorun çıkar.
+Herkesin herkesle gizli konuşabilmesi için her çifte ayrı bir anahtar gerekir: $n$ kişi için $n(n-1)/2$ anahtar.
+Asimetrik şifrelemede ise her kişinin bir anahtar çifti olması yeterlidir.
+
+| Kişi sayısı | Simetrik anahtar, $n(n-1)/2$ | Asimetrik anahtar, $2n$ |
+|---|---|---|
+| 10 | 45 | 20 |
+| 100 | 4.950 | 200 |
+| 1.000 | 499.500 | 2.000 |
+
+### Açık anahtar fikri
+
+Burak'ın çok sayıda **açık asma kilit** üretip herkese dağıttığını düşünün.
+Kilitlerin anahtarı ise yalnızca kendisindedir.
+Ayşe mesajı bir kutuya koyar ve Burak'ın kilidiyle kilitler.
+Artık kutuyu Ayşe bile açamaz, yalnızca Burak açabilir.
+
+- **Açık anahtar** (kilit): Herkese verilir, gizli değildir.
+  Şifrelemek için kullanılır.
+- **Özel anahtar** (kilidin anahtarı): Yalnızca sahibinde durur, asla paylaşılmaz.
+  Şifreyi çözmek için kullanılır.
+
+Bu fikrin kısa tarihi:
+
+| Yıl | Olay |
+|---|---|
+| 1970–1974 | İngiliz istihbaratı GCHQ'da Ellis, Cocks ve Williamson aynı fikirlere ulaşır; çalışma 1997'ye kadar gizli kalır |
+| 1976 | Diffie ve Hellman, "New Directions in Cryptography" makalesini yayımlar |
+| 1977 | Rivest, Shamir ve Adleman RSA'yı bulur |
+| 1985 | Eliptik eğri kriptografisi önerilir |
+
+### Simetrik ve asimetrik karşılaştırması
+
+| Özellik | Simetrik (ör. AES) | Asimetrik (ör. RSA, ECC) |
+|---|---|---|
+| **Anahtar** | Tek ortak gizli anahtar | Açık ve özel anahtar çifti |
+| **Anahtar uzunluğu** | 128 / 256 bit | RSA 2048–4096 bit, ECC 256 bit |
+| **Hız** | Çok hızlı | Yaklaşık 100–1000 kat daha yavaş |
+| **Anahtar dağıtımı** | Zor, güvenli kanal gerekir | Kolay, açık anahtar paylaşılabilir |
+| **Sayısal imza** | Sağlayamaz | Sağlar |
+| **Tipik kullanım** | Toplu veri şifreleme | Anahtar değişimi, imza, kimlik doğrulama |
+
+### Hibrit şifreleme
+
+Gerçek sistemler iki yöntemi birlikte kullanır.
+Yavaş olan asimetrik şifreleme yalnızca kısa bir oturum anahtarını (32 bayt) korur.
+Verinin kendisi bu anahtarla, hızlı olan simetrik algoritmayla şifrelenir.
+
+{{< include diagrams/asimetrik-hibrit.mermaid >}}
+
+TLS 1.3'te oturum anahtarı RSA ile şifrelenip gönderilmez, Diffie-Hellman ile türetilir.
+Fikir yine aynıdır: asimetrik işlem ile simetrik bir anahtar elde edilir.
+
+## Matematiksel temeller
+
+### Tek yönlü ve kapanlı fonksiyonlar
+
+$61 \times 53 = 3233$ çarpımını yapmak kolaydır.
+Yalnızca 3233 verildiğinde çarpanlarını bulmak ise deneme gerektirir.
+Sayılar büyüdükçe bu fark çok büyür: RSA-2048'de $n$, 617 basamaklı bir sayıdır ve bilinen klasik algoritmalarla çarpanlarına ayrılması pratikte imkânsızdır.
+
+**Kapanlı (trapdoor) fonksiyon**, gizli bir bilgiyi bilen için ters yönü de kolay olan fonksiyondur.
+RSA'da bu gizli bilgi $p$ ve $q$ asal sayılarıdır.
+
+### Modüler aritmetik
+
+$a \bmod n$, $a$ sayısının $n$ sayısına bölümünden kalandır.
+Saatler gündelik bir örnektir: saat 15:00, 12'lik saatte 3'tür, çünkü $15 \bmod 12 = 3$.
+
+- $17 \bmod 5 = 2$, çünkü $17 = 3 \cdot 5 + 2$.
+- $38 \equiv 2 \pmod{12}$: iki sayı 12'ye bölündüğünde aynı kalanı verir, yani **denktir**.
+
+Python'da bu işlem `%` ile yapılır: `17 % 5` sonucu `2` olur.
+
+### Asal sayılar ve EBOB
+
+- **Asal sayı:** Yalnızca 1'e ve kendisine bölünen, 1'den büyük sayı: 2, 3, 5, 7, 11, 13, …
+- **Aralarında asal:** EBOB'ları 1 olan iki sayı.
+  Kendilerinin asal olması gerekmez: 8 ile 15 aralarında asaldır.
+
+**Öklid algoritması** EBOB'u hızlı bulur.
+Büyük sayı küçüğe bölünür, işlem kalanla sürdürülür; kalan 0 olunca son bölen EBOB'dur.
+
+$$
+\begin{aligned}
+48 &= 2 \cdot 18 + 12 \\
+18 &= 1 \cdot 12 + 6 \\
+12 &= 2 \cdot 6 + 0 \quad\Rightarrow\quad \text{EBOB}(48, 18) = 6
+\end{aligned}
+$$
+
+### Euler'in $\varphi$ fonksiyonu {#asimetrik-euler-phi}
+
+$\varphi(n)$, 1 ile $n$ arasında olup $n$ ile aralarında asal olan sayıların adedidir.
+Örneğin 15 için bu sayılar 1, 2, 4, 7, 8, 11, 13 ve 14'tür, yani $\varphi(15) = 8$.
+
+$p$ ve $q$ farklı asal sayılar ve $n = p \cdot q$ ise kısa bir yol vardır:
+
+$$\varphi(n) = (p-1)(q-1) \qquad \varphi(15) = (3-1)(5-1) = 8$$
+
+$p$ ve $q$ sayılarını bilen biri $\varphi(n)$ değerini hemen hesaplar.
+Bilmeyen için $\varphi(n)$ değerini bulmak, $n$ sayısını çarpanlarına ayırmak kadar zordur.
+
+### Modüler ters ve Euler teoremi
+
+$e \cdot d \equiv 1 \pmod{m}$ koşulunu sağlayan $d$ sayısına $e$ sayısının $m$ modülüne göre **tersi** denir.
+Örneğin 3'ün mod 10'a göre tersi 7'dir, çünkü $3 \cdot 7 = 21 = 2 \cdot 10 + 1$.
+Ters, yalnızca $\text{EBOB}(e, m) = 1$ ise vardır.
+Python'da `pow(3, -1, 10)` ile hesaplanır.
+
+**Euler teoremi:** $\text{EBOB}(m, n) = 1$ ise
+
+$$m^{\varphi(n)} \equiv 1 \pmod{n}$$
+
+Örnek: $\varphi(5) = 4$ ve $2^4 = 16 \equiv 1 \pmod 5$.
+RSA'nın çalışması bu teoreme dayanır.
+
+### Büyük üsler: kare al ve çarp
+
+2048 bitlik bir üssü doğrudan hesaplamak mümkün değildir.
+Bunun yerine her adımda mod alınır ve üssün ikili açılımı kullanılır.
+
+Örnek: $5^{13} \bmod 7$.
+Üs, $13 = 8 + 4 + 1$ biçiminde yazılır ve ardışık kareler hesaplanır:
+
+| Kuvvet | Hesap | mod 7 |
+|---|---|---|
+| $5^1$ | | 5 |
+| $5^2$ | $5^2 = 25$ | 4 |
+| $5^4$ | $4^2 = 16$ | 2 |
+| $5^8$ | $2^2 = 4$ | 4 |
+
+$$5^{13} = 5^8 \cdot 5^4 \cdot 5^1 \equiv 4 \cdot 2 \cdot 5 = 40 \equiv 5 \pmod 7$$
+
+Python'da `pow(5, 13, 7)` aynı yöntemi kullanır.
+
+### Alıştırma: ısınma
+
+1. $23 \bmod 7$ kaçtır?
+2. $\varphi(21)$ kaçtır?
+3. 5'in mod 12'ye göre tersi nedir?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. 2, çünkü $23 = 3 \cdot 7 + 2$.
+2. $\varphi(21) = (3-1)(7-1) = 12$.
+3. 5, çünkü $5 \cdot 5 = 25 = 2 \cdot 12 + 1$.
+   Bir sayı kendi tersi olabilir.
+:::
+
+## RSA algoritması
+
+### Anahtar üretimi
+
+1. İki büyük asal sayı seçilir: $p$ ve $q$ (gizli).
+2. Modül hesaplanır: $n = p \cdot q$.
+3. $\varphi(n) = (p-1)(q-1)$ hesaplanır (gizli).
+4. $\text{EBOB}(e, \varphi(n)) = 1$ olacak bir açık üs $e$ seçilir.
+   Pratikte neredeyse her zaman $e = 65537$ kullanılır.
+5. Özel üs hesaplanır: $d = e^{-1} \bmod \varphi(n)$.
+
+**Açık anahtar** $(e, n)$ herkese verilir.
+**Özel anahtar** $(d, n)$ ile birlikte $p$, $q$ ve $\varphi(n)$ da gizli tutulur.
+
+### Şifreleme ve şifre çözme
+
+Mesaj, $0 \le m < n$ koşulunu sağlayan bir tam sayı olarak yazılır.
+
+$$c = m^e \bmod n \qquad\qquad m = c^d \bmod n$$
+
+Ayşe, **Burak'ın açık** anahtarıyla şifreler.
+Burak, **kendi özel** anahtarıyla çözer.
+
+### Adım adım örnek
+
+| Adım | Hesap | Sonuç |
+|---|---|---|
+| Asalları seç | $p = 61$, $q = 53$ | gizli |
+| Modül | $n = 61 \times 53$ | $n = 3233$ |
+| Euler $\varphi$ | $\varphi(n) = 60 \times 52$ | $\varphi(n) = 3120$ |
+| Açık üs | $\text{EBOB}(17, 3120) = 1$ | $e = 17$ |
+| Özel üs | $17 \cdot d \equiv 1 \pmod{3120}$ | $d = 2753$ |
+| Şifrele ($m = 65$) | $c = 65^{17} \bmod 3233$ | $c = 2790$ |
+| Çöz | $m = 2790^{2753} \bmod 3233$ | $m = 65$ |
+
+### Neden çalışıyor?
+
+$d$ sayısının tanımından $e \cdot d = 1 + k \cdot \varphi(n)$ olur.
+Buradan:
+
+$$c^d = (m^e)^d = m^{1 + k\varphi(n)} = m \cdot \left(m^{\varphi(n)}\right)^k \equiv m \cdot 1^k = m \pmod n$$
+
+Son adım Euler teoremidir ve $\text{EBOB}(m, n) = 1$ olduğunu varsayar.
+Bu koşul sağlanmadığında da sonuç doğrudur, Çin Kalan Teoremi ile gösterilir.
+
+### RSA ne kadar güvenli?
+
+Saldırgan $n$ sayısını çarpanlarına ayırabilirse $\varphi(n)$ değerini, oradan da $d$ sayısını bulur.
+Bilinen en iyi genel saldırı yolu budur.
+
+| Anahtar boyutu | Durum |
+|---|---|
+| 829 bit | RSA-250: 2020'de yaklaşık 2700 çekirdek-yıl ile çarpanlarına ayrıldı |
+| 2048 bit | Bugün kabul edilen en küçük boyut |
+| 3072 bit | Yaklaşık 128 bit güvenlik, AES-128 düzeyinde |
+
+### Ders kitabı RSA'sı neden güvensiz?
+
+Buraya kadar anlattığımız yalın RSA gerçek sistemlerde **kullanılmaz**.
+
+- **Deterministiktir:** Aynı mesaj hep aynı şifreli metni verir.
+  Elmas tahmin ettiği mesajları açık anahtarla şifreleyip karşılaştırabilir, "EVET" ile "HAYIR" kolayca ayırt edilir.
+- **Küçük mesaj ve küçük $e$:** $m^e < n$ ise mod işleminin etkisi olmaz.
+  Elmas $e$'inci kökü alarak $m$ değerini bulur.
+- **Değiştirilebilir:** $c \cdot 2^e \bmod n$ çözüldüğünde $2m \bmod n$ çıkar.
+  Elmas mesajı okumadan içeriğiyle oynayabilir.
+
+Çözüm, mesaja rastgelelik ve yapı ekleyen **dolgu (padding)** şemalarıdır: şifreleme için OAEP, sayısal imza için PSS.
+
+::: {.callout-important}
+## Altın kural
+
+Kendi kriptografi kodunuzu yazmayın, doğrulanmış kütüphaneleri kullanın.
+:::
+
+### Alıştırma: kâğıt üzerinde RSA
+
+$p = 5$, $q = 11$, $e = 3$ ve mesaj $m = 9$ veriliyor.
+
+1. $n$ kaçtır?
+2. $\varphi(n)$ kaçtır?
+3. $d$ kaçtır?
+4. Şifreli metin $c$ kaçtır?
+5. $c^d \bmod n$ sonucunun 9 olduğunu kare al ve çarp yöntemiyle gösterin.
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $n = 5 \cdot 11 = 55$
+2. $\varphi(n) = 4 \cdot 10 = 40$
+3. $d = 27$, çünkü $3 \cdot 27 = 81 = 2 \cdot 40 + 1$
+4. $c = 9^3 \bmod 55 = 729 \bmod 55 = 14$
+5. $14^{27} \bmod 55 = 9$
+:::
+
+## Python ile RSA
+
+### Oyuncak RSA
+
+Aşağıdaki kod, anahtar üretimindeki beş adımın ve iki formülün doğrudan karşılığıdır.
+Yalnızca eğitim amaçlıdır: dolgu yoktur ve asal sayılar çok küçüktür.
+
+```{.python code-line-numbers="true"}
+{{< include src/oyuncak_rsa.py >}}
+```
+
+Çıktı:
+
+```text
+Açık anahtar : (17, 3233)
+Özel anahtar : (2753, 3233)
+Mesaj 65 -> şifreli 2790 -> çözülmüş 65
+Şifreli metin: [597, 3000, 1307]
+Çözülmüş metin: KHO
+```
+
+Burada her harf ayrı şifreleniyor.
+"KKK" yazsaydık sonuç `[597, 597, 597]` olurdu.
+Aynı harf hep aynı sayıya dönüştüğü için bu, bir yerine koyma şifresidir ve frekans analiziyle kırılır.
+
+### Gerçek RSA: `cryptography` kütüphanesi
+
+Kütüphaneyi `pip install cryptography` ile kurabilirsiniz.
+
+```{.python code-line-numbers="true"}
+{{< include src/rsa_cryptography_demo.py >}}
+```
+
+Çıktıda dikkat edilecekler:
+
+- Şifreli metin 256 bayttır, yani $n$ ile aynı uzunluktadır (2048 bit).
+- Aynı mesajın iki şifreli metni farklıdır, çünkü OAEP her seferinde rastgelelik ekler.
+- Belge değiştirildiğinde imza doğrulaması `InvalidSignature` hatası verir.
+
+2048 bitlik anahtar ve SHA-256 ile OAEP, en fazla 190 baytlık bir mesaj şifreleyebilir.
+Daha büyük veriler için hibrit şifreleme kullanılır.
+
+### Sizce ne olur?
+
+Önce tahmin edin, sonra kodu değiştirip deneyin.
+
+1. Oyuncak RSA'da $e = 3120$ seçersek?
+2. $n = 3233$ iken $m = 4000$ mesajını şifrelersek?
+3. İmzalı belgeye tek bir boşluk eklersek?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. `AssertionError` alırız: $\text{EBOB}(3120, 3120) \ne 1$ olduğu için modüler ters yoktur.
+2. Çözünce 4000 yerine $4000 \bmod 3233 = 767$ çıkar.
+   Bu yüzden $m < n$ koşulu gerekir.
+3. Özet tamamen değişir ve doğrulama `InvalidSignature` hatası verir.
+:::
+
+## Diffie-Hellman ve eliptik eğriler
+
+### Diffie-Hellman anahtar değişimi
+
+Diffie-Hellman (DH) mesaj şifrelemez.
+İki tarafın, dinlenen bir kanal üzerinden **ortak bir sır** oluşturmasını sağlar.
+Bu sır daha sonra bir AES anahtarına dönüştürülür.
+
+Boya karıştırma benzetmesiyle:
+
+1. Herkesin bildiği ortak bir sarı boya vardır.
+2. Ayşe sarıya kendi gizli kırmızısını, Burak kendi gizli mavisini ekler.
+3. Karışımları açık kanaldan değiştirirler.
+4. Her biri, karşıdan gelen karışıma kendi gizli rengini ekler ve ikisi de aynı kahverengiye ulaşır.
+
+Elmas sarıyı ve iki karışımı görür, ama karışımları ayrıştıramadığı için kahverengiyi üretemez.
+
+Aynı işlem sayılarla, $p = 23$ ve $g = 5$ açık parametreleriyle:
+
+| | Ayşe | Burak |
+|---|---|---|
+| Gizli sayı | $a = 6$ | $b = 15$ |
+| Gönderilen (açık) | $A = 5^6 \bmod 23 = 8$ | $B = 5^{15} \bmod 23 = 19$ |
+| Ortak sır | $19^6 \bmod 23 = 2$ | $8^{15} \bmod 23 = 2$ |
+
+İki sonuç aynıdır, çünkü $(g^b)^a = (g^a)^b = g^{ab}$.
+Elmas'ın $A = g^a \bmod p$ değerinden $a$ sayısını bulması gerekir.
+Buna **ayrık logaritma problemi** denir ve büyük sayılarda çok zordur.
+
+```{.python code-line-numbers="true"}
+{{< include src/diffie_hellman_oyuncak.py >}}
+```
+
+### Eliptik eğri kriptografisi
+
+Eliptik eğri kriptografisinde (ECC) sayılar yerine bir eğri üzerindeki noktalarla çalışılır.
+Noktalar için bir "toplama" işlemi tanımlanır.
+Bir $P$ noktasını $k$ kez toplayarak $k \cdot P$ noktasını bulmak kolaydır, $k \cdot P$ noktasından $k$ sayısını bulmak ise çok zordur.
+$k$ özel anahtar, $k \cdot P$ açık anahtardır.
+
+ECC'nin üstünlüğü kısa anahtarlardır.
+128 bit güvenlik için RSA'da 3072 bit, ECC'de 256 bit yeterlidir.
+
+| Algoritma | Amaç | Kullanıldığı yerler |
+|---|---|---|
+| X25519 | Anahtar değişimi | TLS, Signal |
+| ECDSA | Sayısal imza | Bitcoin, sertifikalar |
+| Ed25519 | Sayısal imza | SSH, Git |
+
+## Sayısal imza, sertifikalar ve TLS
+
+### Sayısal imzaya kısa bakış
+
+**Sayısal (dijital) imzada** anahtarların rolü değişir.
+Ayşe belgenin özetini **kendi özel** anahtarıyla imzalar, Burak imzayı **Ayşe'nin açık** anahtarıyla doğrular.
+İmza; bütünlük, kimlik doğrulama ve inkâr edilemezlik sağlar, ama belgeyi gizlemez.
+
+| İşlem | Kullanılan anahtar |
+|---|---|
+| Şifreleme | Alıcının açık anahtarı |
+| Şifre çözme | Alıcının özel anahtarı |
+| İmzalama | Gönderenin özel anahtarı |
+| İmza doğrulama | Gönderenin açık anahtarı |
+
+### Ortadaki adam saldırısı
+
+Asimetrik şifrelemenin zayıf noktası şu sorudur: Ayşe, eline geçen açık anahtarın gerçekten Burak'a ait olduğunu nereden biliyor?
+
+{{< include diagrams/asimetrik-ortadaki-adam.mermaid >}}
+
+Bu saldırıda RSA kırılmamıştır.
+Şifreleme kusursuz çalışır, ama yanlış kişinin anahtarıyla yapılır.
+Ayşe ve Burak hiçbir şey fark etmez.
+
+Diffie-Hellman da aynı biçimde kandırılabilir.
+Önceki örnekte Elmas $e = 3$ seçip iki tarafa da $E = 5^3 \bmod 23 = 10$ değerini göndersin:
+
+- Ayşe $10^6 \bmod 23 = 6$ hesaplar, Elmas da $8^3 \bmod 23 = 6$ bulur.
+- Burak $10^{15} \bmod 23 = 5$ hesaplar, Elmas da $19^3 \bmod 23 = 5$ bulur.
+
+Ayşe ile Burak ortak bir anahtarları olduğunu sanır, aslında ikisi de Elmas ile ayrı birer anahtar paylaşmıştır.
+
+Gerçek hayatta saldırgan araya şu yollarla girebilir:
+
+- **Sahte Wi-Fi:** Kafe veya havalimanında gerçeğiyle aynı adı taşıyan bir erişim noktası.
+- **ARP zehirlemesi:** Yerel ağda saldırganın kendini ağ geçidi gibi tanıtması.
+- **DNS sahteciliği:** Doğru alan adının saldırganın sunucusuna yönlendirilmesi.
+
+Bu durumlarda tarayıcı genellikle "Bağlantınız gizli değil" uyarısı verir.
+Uyarıyı geçen kullanıcı, korumayı kendisi kaldırmış olur.
+
+### Sertifikalar ve güven zinciri
+
+Çözüm, güvenilen bir üçüncü taraftır: **sertifika otoritesi (CA)**.
+
+1. Burak kimliğini (örneğin bir alan adının sahibi olduğunu) CA'ya kanıtlar.
+2. CA, "bu açık anahtar Burak'a aittir" bilgisini kendi özel anahtarıyla imzalar.
+   Bu imzalı belgeye **X.509 sertifikası** denir.
+3. Ayşe, CA'nın imzasını CA'nın açık anahtarıyla doğrular.
+
+Elmas kendi anahtarına Burak adıyla sertifika üretemez, çünkü CA'nın özel anahtarı onda yoktur.
+Burak'ın gerçek sertifikasını gönderirse de o anahtarla şifrelenen mesajı çözemez.
+
+Sertifikalar bir **güven zinciri** oluşturur: kök CA ara CA'yı, ara CA da sitenin sertifikasını imzalar.
+Kök CA sertifikaları işletim sistemine ve tarayıcıya önceden yüklenmiştir.
+Tarayıcı şunları kontrol eder:
+
+- İmza zinciri güvenilen bir kök CA'ya ulaşıyor mu?
+- Alan adı sertifikadakiyle aynı mı?
+- Sertifikanın süresi dolmuş mu?
+- Sertifika iptal edilmiş mi?
+
+### Hepsi bir arada: TLS 1.3
+
+{{< include diagrams/asimetrik-tls13.mermaid >}}
+
+| Görev | Kullanılan yöntem |
+|---|---|
+| Anahtar değişimi | ECDHE (asimetrik) |
+| Sunucunun kimliği | Sertifika ve imza (asimetrik) |
+| Verinin korunması | AES-GCM veya ChaCha20-Poly1305 (simetrik) |
+
+Sunucu el sıkışmayı sertifikasındaki anahtarla imzalar.
+Elmas bu imzayı üretemediği için Diffie-Hellman'a yönelik ortadaki adam saldırısı da önlenmiş olur.
+
+## Kuantum tehdidi
+
+Yeterince büyük ve hata düzeltmeli bir kuantum bilgisayar, Shor algoritmasıyla hem çarpanlara ayırmayı hem de ayrık logaritmayı verimli biçimde çözebilir.
+
+| Algoritma | Kuantum saldırısı | Durum |
+|---|---|---|
+| RSA, DH | Shor | Kırılır |
+| ECC (ECDH, ECDSA) | Shor | Kırılır |
+| AES-256, SHA-256 | Grover (karekök hızlanma) | Güvenli |
+
+Bugün böyle bir makine yoktur, ama tahminler hızla düşüyor.
+RSA-2048'i kırmak için gereken fiziksel kübit sayısı 2019'da yaklaşık 20 milyon olarak tahmin edilmişti.
+2025'te bu tahmin 1 milyonun altına indi.
+
+Tehdit bugünden önemlidir: saldırgan şifreli trafiği şimdi kaydedip ileride çözebilir ("şimdi topla, sonra çöz").
+
+Çözüm, sıradan bilgisayarlarda çalışan **kuantum sonrası kriptografidir (PQC)**.
+NIST, Ağustos 2024'te üç standart yayımladı:
+
+| Standart | Algoritma | Amaç |
+|---|---|---|
+| FIPS 203 | ML-KEM | Anahtar değişimi |
+| FIPS 204 | ML-DSA | Sayısal imza |
+| FIPS 205 | SLH-DSA | Sayısal imza |
+
+NIST'in geçiş planına (IR 8547) göre RSA ve ECC 2030'dan sonra kullanımdan kaldırılacak, 2035'ten sonra yasaklanacak.
+Bugünkü uygulamalar genellikle **hibrittir**: X25519 ve ML-KEM birlikte kullanılır, biri kırılsa bile diğeri korur.
+Cloudflare verilerine göre 2026 sonbaharında kullanıcı trafiğinin yaklaşık %70'i bu tür bir anahtar değişimi kullanıyordu.
+
+## Bölüm özeti
+
+- **Anahtar çifti:** Açık anahtar paylaşılır, özel anahtar asla paylaşılmaz.
+- **Hibrit kullanım:** Asimetrik yöntem anahtarı kurar, simetrik yöntem veriyi şifreler.
+- **RSA'nın gücü:** Büyük sayıları çarpanlarına ayırmanın zorluğuna dayanır.
+- **Dolgu şarttır:** Ders kitabı RSA'sı yerine OAEP ve PSS kullanılır.
+- **Güven zinciri:** Sertifikalar açık anahtarı bir kimliğe bağlar.
+- **Geleceğe hazırlık:** RSA ve ECC'den kuantum sonrası algoritmalara geçiş başladı.
+
+{{< include asimetrik-sifreleme-quiz-tr.md >}}
+
+## İleri okuma
+
+- C. Paar, J. Pelzl, *Understanding Cryptography*
+- W. Stallings, *Cryptography and Network Security*
+- W. Diffie, M. Hellman (1976), *New Directions in Cryptography*
+- R. Rivest, A. Shamir, L. Adleman (1978), *A Method for Obtaining Digital Signatures and Public-Key Cryptosystems*
+- C. Gidney (2025), [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917)
+- NIST SP 800-57 Bölüm 1 (anahtar boyutları), NIST FIPS 203, 204 ve 205, RFC 8446 (TLS 1.3)

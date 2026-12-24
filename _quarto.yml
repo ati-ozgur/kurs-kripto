@@ -19,6 +19,7 @@ book:
 #    - content/stream-cipher.qmd
     - content/hash-functions-tr.qmd
     - content/message-authentication-codes-tr.qmd
+    - content/asimetrik-sifreleme-tr.qmd
 #    - summary.qmd
     - references.qmd
 

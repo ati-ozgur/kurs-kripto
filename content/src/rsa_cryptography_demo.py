@@ -1,4 +1,4 @@
-"""Gerçek RSA: cryptography kütüphanesi ile şifreleme ve dijital imza.
+"""Gerçek RSA: cryptography kütüphanesi ile şifreleme ve sayısal imza.
 Kurulum: pip install cryptography
 """
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
@@ -13,7 +13,8 @@ pem = acik.public_bytes(serialization.Encoding.PEM,
                         serialization.PublicFormat.SubjectPublicKeyInfo)
 print(pem.decode()[:120], "...")
 
-# 2) Şifreleme: OAEP dolgusu ile (rastgele -> aynı mesaj her seferinde farklı çıktı)
+# 2) Şifreleme: OAEP dolgusu ile
+#    (rastgele -> aynı mesaj her seferinde farklı çıktı)
 oaep = padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),
                     algorithm=hashes.SHA256(), label=None)
 mesaj = b"Toplanti saat 14:00'te"
@@ -23,7 +24,7 @@ print("Şifreli metin uzunluğu:", len(c1), "bayt")
 print("Aynı mesaj, aynı şifreli metin mi?", c1 == c2)      # False
 print("Çözülen:", ozel.decrypt(c1, oaep).decode())
 
-# 3) Dijital imza: özel anahtarla imzala, açık anahtarla doğrula (PSS dolgusu)
+# 3) Sayısal imza: özel anahtarla imzala, açık anahtarla doğrula (PSS dolgusu)
 pss = padding.PSS(mgf=padding.MGF1(hashes.SHA256()),
                   salt_length=padding.PSS.MAX_LENGTH)
 belge = b"Emir: Birlik 08:00'de toplanacak."

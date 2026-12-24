@@ -182,8 +182,8 @@ NTLŞVRITÇHL IZCĞOGLT
 
 | Alfabe | Anahtar uzayı |
 |---|---|
-| İngilizce (26 harf) | 26! ≈ 2⁸⁸ |
-| Türkçe (29 harf) | 29! ≈ 2¹⁰³ |
+| İngilizce (26 harf) | $26! \approx 2^{88}$ |
+| Türkçe (29 harf) | $29! \approx 2^{103}$ |
 
 Anahtar uzayı devasa, **ama şifre yine de kolayca kırılır.**
 
@@ -288,7 +288,7 @@ Orijinal derste İngilizce için aynı fikir “en sık harf eksi E” olarak an
 ### Rotor makineleri (1870–1943)
 
 - **Hebern makinesi:** Tek rotor. Her tuşa basıldığında rotor döner, yerine koyma tablosu değişir. Yine de frekans analiziyle kırılır.
-- **Enigma:** 3–5 rotor, II. Dünya Savaşı’nda Alman ordusu. Anahtar sayısı yaklaşık 2⁶⁷ (3 rotor ve tıkaç panosuyla).
+- **Enigma:** 3–5 rotor, II. Dünya Savaşı’nda Alman ordusu. Anahtar sayısı yaklaşık $2^{67}$ (3 rotor ve tıkaç panosuyla).
 
 **Nasıl kırıldı?**
 
@@ -306,7 +306,7 @@ Rejewski’nin çalışmaları ve Bletchley Park’taki Bombe makineleri bu zay�
 
 | Yıl | Şifre | Özellikler |
 |---|---|---|
-| 1977 | **DES** | 2⁵⁶ anahtar, 64 bit blok. 1998’de kaba kuvvetle 56 saatte kırıldı. |
+| 1977 | **DES** | $2^{56}$ anahtar, 64 bit blok. 1998’de kaba kuvvetle 56 saatte kırıldı. |
 | 2001 | **AES** | 128, 192 veya 256 bit anahtar, 128 bit blok. Bugünün standardı. |
 | 2008 | **Salsa20 → ChaCha20** | Yazılımda hızlı akış şifresi. TLS 1.3 ve WireGuard’da kullanılır. |
 | 2024 | **Kuantum sonrası** | NIST’in ilk standartları: ML-KEM ve ML-DSA. Kuantum bilgisayarlara karşı açık anahtarlı kripto. |

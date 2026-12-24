@@ -1,0 +1,14 @@
+
+```{mermaid}
+sequenceDiagram
+    participant I as İstemci (tarayıcı)
+    participant S as Sunucu
+    I->>S: ClientHello + ECDHE anahtar payı
+    S->>I: ServerHello + ECDHE anahtar payı
+    Note over I,S: İki taraf da ortak sırrı hesaplar
+    S->>I: Sertifika + CertificateVerify (imza)
+    S->>I: Finished
+    I->>S: Finished
+    I->>S: Şifreli uygulama verisi (AES-GCM)
+    S->>I: Şifreli uygulama verisi (AES-GCM)
+```

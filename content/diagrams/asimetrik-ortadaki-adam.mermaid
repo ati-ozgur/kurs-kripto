@@ -1,0 +1,12 @@
+
+```{mermaid}
+sequenceDiagram
+    participant A as Ayşe
+    participant E as Elmas (saldırgan)
+    participant B as Burak
+    B->>E: 1. Burak'ın açık anahtarı (B)
+    E->>A: 2. Elmas'ın açık anahtarı (E): "Ben Burak'ım"
+    A->>E: 3. Mesaj, E ile şifreli
+    Note over E: 4. Çözer, okur, değiştirebilir
+    E->>B: 5. Mesaj, B ile yeniden şifreli
+```

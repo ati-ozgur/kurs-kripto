@@ -1,0 +1,20 @@
+
+```{mermaid}
+flowchart TB
+    subgraph Ayşe
+        K["Rastgele oturum anahtarı K<br/>(256 bit)"]
+        V["Veri"]
+        EK["K, Burak'ın açık anahtarıyla<br/>şifrelenir (asimetrik)"]
+        EV["Veri, K ile şifrelenir<br/>(AES, simetrik)"]
+        K --> EK
+        K --> EV
+        V --> EV
+    end
+    subgraph Burak
+        DK["Özel anahtarıyla K'yi çözer"]
+        DV["K ile veriyi çözer"]
+        DK --> DV
+    end
+    EK -->|"şifreli K"| DK
+    EV -->|"şifreli veri"| DV
+```
