@@ -80,7 +80,7 @@ $$H = \log_2 N$$
 | AES-128 anahtarı | $2^{128}$ | 128 bit |
 
 Entropi, değerin **uzunluğuna değil nasıl seçildiğine** bağlıdır.
-`Parola1234` on karakterdir, ama yaygın parola listelerinin başlarında olduğu için entropisi çok düşüktür.
+`Parola1234` on karakterdir, ama tahmin edilmesi kolay bir kalıp olduğu için entropisi çok düşüktür.
 İnsanlar rastgele seçim yapamaz, bu işi bilgisayara bırakmak gerekir.
 
 ### Alıştırma: kaç bit? {#rastgele-alistirma-entropi}
@@ -167,7 +167,7 @@ kod bulundu  : True
 ```
 
 Elmas'ın $62^{20}$ kodu denemesi gerekmedi, 3600 aday yetti.
-Mikrosaniye kullanmak ya da saate işlem numarasını eklemek de sorunu çözmez, yalnızca aday sayısını biraz artırır.
+Mikrosaniye kullanmak da sorunu çözmez: bir saat için 3,6 milyar aday eder ve bu sayı hâlâ denenebilir.
 
 ### Hata 2: `random` modülünü kullanmak
 
@@ -273,7 +273,7 @@ Bu anahtarı bulan kodu da sayısal imzalar bölümünde göreceğiz.
 ### Ortak ders
 
 Bu olaylarda RSA'nın, eliptik eğrilerin ya da şifrelerin matematiği kırılmadı.
-Kırılan, anahtarın **nasıl seçildiğiydi**.
+Sorun, rastgele sayıların **nasıl üretildiğiydi**.
 
 Hatalar uzun süre fark edilmedi, çünkü zayıf bir anahtar dışarıdan güçlü bir anahtar gibi görünür.
 Çıktıya bakarak rastgeleliği kanıtlamak mümkün değildir, doğru yöntemi baştan kullanmak gerekir.
@@ -285,7 +285,7 @@ Hatalar uzun süre fark edilmedi, çünkü zayıf bir anahtar dışarıdan güç
 - **CSPRNG:** Gizli bir tohumdan güvenli sayılar üretir, tohumu işletim sistemi sağlar.
 - **Doğru araç:** Python'da `secrets`, Java'da `SecureRandom` kullanılır.
 - **Üç hata:** Saatten tohum üretmek, `random` kullanmak ve `%` ile sapma oluşturmak.
-- **Olayların dersi:** Kriptografi çoğu zaman matematikten değil, kötü rastgelelikten kırılır.
+- **Olayların dersi:** Matematik sağlam olsa bile kötü rastgelelik sistemi kırar.
 
 ## İleri okuma {#rastgele-ileri-okuma}
 
