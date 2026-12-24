@@ -33,7 +33,8 @@
 
 ### Python kod örneği
 
-```{.python include="content/src/vernam_ornek.py" code-line-numbers="true"}
+```{.python code-line-numbers="true"}
+{{< include src/vernam_ornek.py >}}
 ```
 
 
