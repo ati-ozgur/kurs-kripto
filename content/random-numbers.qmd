@@ -1,7 +1,7 @@
 # Rastgele sayılar
 
 Kripto işlemlerinde normal random sayı üretmek yerine kriptoloji için yazılmış random sayı üretme kütüphaneleri kullanılmalıdır.
-Python için **secrets** modulü bu amaçla tanımlanmıştır.
+Python için **secrets** modülü bu amaçla tanımlanmıştır.
 
 
 {{< include tables/table-python-secrets-members.md >}}

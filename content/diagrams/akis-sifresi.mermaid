@@ -1,0 +1,9 @@
+
+```{mermaid}
+flowchart TB
+    K["Anahtar (kısa, gizli)"] --> G["Üreteç (PRG)"]
+    N["Nonce (gizli değil,<br/>her mesajda farklı)"] --> G
+    G -->|"anahtar akışı"| X(("XOR"))
+    M["Açık metin"] --> X
+    X --> C["Şifreli metin"]
+```

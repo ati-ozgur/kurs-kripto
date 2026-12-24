@@ -16,10 +16,11 @@ book:
     - content/giris.qmd
     - content/random-numbers.qmd
     - content/simetrik-sifreler.qmd
-#    - content/stream-cipher.qmd
+    - content/stream-cipher.qmd
     - content/hash-functions-tr.qmd
     - content/message-authentication-codes-tr.qmd
     - content/asimetrik-sifreleme-tr.qmd
+    - content/sayisal-imza-tr.qmd
 #    - summary.qmd
     - references.qmd
 

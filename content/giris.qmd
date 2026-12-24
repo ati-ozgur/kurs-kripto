@@ -92,12 +92,7 @@ WEP ve DVD’lerdeki CSS ise uzmanlarca incelenmemiş, kendi tasarımı şemalar
 
 ### 6. Kriptografinin çekirdeği
 
-```
-Ayşe  ⟷──── k ────⟷  Burak
-            ┆
-            ▼
-        Saldırgan
-```
+{{< include diagrams/giris-cekirdek.mermaid >}}
 
 1. **Gizli anahtar kurma:** Ayşe ile Burak, hat dinlenirken bile ortak bir k üzerinde anlaşır.
 
@@ -128,13 +123,7 @@ Bitcoin’de tüm işlemler herkese açık olduğundan sistem anonim değil, tak
 
 ### Güvenli çok taraflı hesaplama
 
-```
-x1          x2
-   ↘      ↙
-  f(x1, …, x4)
-   ↗      ↖
-x3          x4
-```
+{{< include diagrams/giris-cok-tarafli.mermaid >}}
 
 - **Örnek:** Dört arkadaş, maaşlarını kimseye söylemeden ortalama maaşı öğrenir.
 - **Teorem:** Güvenilir bir aracıyla yapılabilen her hesaplama, aracı olmadan da yapılabilir.

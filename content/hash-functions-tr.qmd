@@ -85,7 +85,7 @@ https://statistics-fundamentals.com/calculators/birthday-paradox/
 
 ### Yaygın parolalar
 
-https://www.passwordrandom.com/most-popular-passwords
-https://en.wikipedia.org/wiki/List_of_the_most_common_passwords
+- [En yaygın parolalar (passwordrandom.com)](https://www.passwordrandom.com/most-popular-passwords)
+- [En yaygın parolalar listesi (Wikipedia)](https://en.wikipedia.org/wiki/List_of_the_most_common_passwords)
 
 {{< include hash-sunum-ozeti-tr.md >}}

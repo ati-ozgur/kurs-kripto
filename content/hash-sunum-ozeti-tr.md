@@ -166,7 +166,7 @@ MD5 ve SHA-256 gibi hızlı fonksiyonlarla saniyede milyarlarca aday denenebildi
 MD5 veri tekilleştirmede de hâlâ kullanılır.
 Ancak dosyaları güvenilmeyen kişiler yükleyebiliyorsa, aynı özete sahip iki farklı dosya hazırlanabileceği için SHA-256 tercih edilmelidir.
 
-### İleri okuma
+### İleri okuma {#hash-ileri-okuma}
 
 - N. Ferguson, B. Schneier, T. Kohno, *Cryptography Engineering*
 - J. Katz, Y. Lindell, *Introduction to Modern Cryptography*

@@ -7,7 +7,7 @@
 Sovyet istihbaratı yazışmalarında OTP (one time pad, tek kullanımlık ped) kullanıyordu.
 Ama rastgele anahtar üretmek yavaştı ve savaş koşullarında binlerce ped sayfası birden fazla kez basıldı.
 Böylece aynı anahtarla birden fazla mesaj şifrelendi.
-1943 yılında ABD Silahlı Kuvvetleri Özel Şifre Servisi (daha sonra NSA) tarafından yürütülen bir proje ile Sovyetler Birliği'nin dış istihbarat servislerinin kurduğu şifreli telgraf iletişiminde bir çok mesaj çözülmüştür.
+1943 yılında ABD Silahlı Kuvvetleri Özel Şifre Servisi (daha sonra NSA) tarafından yürütülen bir proje ile Sovyetler Birliği'nin dış istihbarat servislerinin kurduğu şifreli telgraf iletişiminde birçok mesaj çözülmüştür.
 
 
 - ABD devlet kurumlarına, ordusuna ve Manhattan Projesi'ne (atom bombası geliştirme programı) sızmış yüzlerce Sovyet ajanının kimliği tespit edildi.

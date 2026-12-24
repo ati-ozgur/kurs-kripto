@@ -1,19 +1,360 @@
-# Kesintisiz/Akış Şifreleme (Stream cipher)
+# Akış Şifreleri
 
-Bilişim sözlüğü stream ciphers kelimesini kesintisiz şifreleme olarak vermiş.
+Bu bölümde, Vernam şifresinin "mesaj kadar uzun anahtar" sorununu akış şifrelerinin nasıl çözdüğünü ve bunun bedelini göreceğiz.
+İngilizcesi *stream cipher* olan bu terim, bilişim sözlüğünde **kesintisiz şifreleme** olarak da geçer.
 
+Bölümün sonunda şunları yapabilmelisiniz:
 
+- Kısa bir anahtardan uzun bir anahtar akışının nasıl üretildiğini açıklamak.
+- Aynı anahtar akışının iki kez kullanılmasının neden felaket olduğunu göstermek.
+- RC4'ün nasıl çalıştığını ve neden terk edildiğini anlatmak.
+- Bugün hangi akış şifresinin nasıl kullanılması gerektiğini bilmek.
 
-### Quiz
+## Vernam'dan akış şifresine
 
-Bir akış şifreleme yöntemi (stream cipher) kusursuz gizliliğe sahip olabilir mi?
+Vernam şifresi (tek kullanımlık ped) mükemmel gizlilik sağlar, ama 1 GB veri için 1 GB rastgele anahtar ister.
+Akış şifresi bu anahtarı paylaşmak yerine **üretir**:
 
-a) Evet, eğer PRG gerçekten "güvenliyse"
-b) Hayır, kusursuz gizliliğe sahip şifreleme yöntemleri yoktur
-c) Evet, her şifreleme yöntemi kusursuz gizliliğe sahiptir
-d) Hayır, çünkü anahtar mesajdan daha kısadır
+- Ayşe ile Burak yalnızca kısa bir anahtar paylaşır, örneğin 256 bit.
+- Bir **sözde rastgele sayı üreteci (PRG)**, bu anahtarı istenen uzunlukta bir **anahtar akışına** dönüştürür.
+- Anahtar akışı, Vernam'daki gibi mesajla XOR'lanır.
 
+{{< include diagrams/akis-sifresi.mermaid >}}
 
+Üreteç $G$ ile gösterilirse:
 
+$$C = M \oplus G(K) \qquad\qquad M = C \oplus G(K)$$
 
+Üreteç deterministiktir: aynı girdi her zaman aynı akışı verir.
+Burak bu sayede Ayşe'nin kullandığı akışın aynısını üretebilir.
+Şifreleme ile şifre çözme de tamamen aynı işlemdir.
 
+### Güvenlik nereden geliyor?
+
+İyi bir üretecin çıktısı, anahtarı bilmeyen biri için gerçek rastgele bitlerden **pratikte ayırt edilemez** olmalıdır.
+Akışın bir kısmını gören Elmas, sonraki biti yazı tura atmaktan daha iyi tahmin edememelidir.
+
+### Mükemmel gizlilik kayboldu mu? {#akis-mukemmel-gizlilik}
+
+Evet.
+Shannon'a göre mükemmel (kusursuz) gizlilik için anahtar en az mesaj kadar uzun olmalıdır.
+Akış şifresinde ise anahtar mesajdan kısadır.
+
+Örneğin 256 bitlik anahtarla 1000 bitlik bir mesaj şifrelensin.
+Elmas'ın gördüğü şifreli metin en fazla $2^{256}$ farklı mesaja karşılık gelebilir, oysa $2^{1000}$ olası mesaj vardır.
+Yani şifreli metin, mesajların büyük çoğunluğunu eler ve mesaj hakkında bilgi verir.
+
+| | Vernam | Akış şifresi |
+|---|---|---|
+| **Anahtar uzunluğu** | Mesaj kadar | Kısa ve sabit, ör. 256 bit |
+| **Güvenlik** | Sınırsız güçteki saldırgana karşı bile | Hesaplama gücü sınırlı saldırgana karşı |
+| **Dayanağı** | Matematiksel kanıt | Üretecin kırılamadığı varsayımı |
+
+$2^{256}$ anahtarı denemek mümkün olmadığı için bu kayıp pratikte kabul edilebilir.
+
+## Altın kural: anahtar akışı tekrarlanmaz
+
+### Aynı akış iki kez kullanılırsa {#akis-tekrar}
+
+İki mesaj aynı akışla şifrelenirse:
+
+$$C_1 \oplus C_2 = (M_1 \oplus G(K)) \oplus (M_2 \oplus G(K)) = M_1 \oplus M_2$$
+
+Anahtar denklemden düşer.
+Elmas mesajlardan birini bilirse ya da tahmin ederse diğerini hemen bulur.
+İkisini de bilmese bile sık geçen sözcükleri deneyerek mesajları adım adım çözebilir.
+Venona projesinde Sovyet mesajları bu hata sayesinde çözülmüştü.
+
+### Çözüm: nonce
+
+Her mesaj için yeni bir anahtar paylaşmak pratik değildir.
+Bunun yerine üretece ikinci bir girdi verilir:
+
+$$C = M \oplus G(K, N)$$
+
+$N$ değerine **nonce** (*number used once*, bir kez kullanılan sayı) denir.
+Bazı sistemlerde aynı görevi yapan değere başlatma vektörü (IV) adı verilir.
+
+- Nonce **gizli değildir**, şifreli metinle birlikte açık olarak gönderilir.
+- Aynı anahtarla **asla tekrarlanmamalıdır**.
+  Farklı nonce, bambaşka bir anahtar akışı üretir.
+- Sayaç olarak artırılabilir veya yeterince uzunsa rastgele seçilebilir.
+
+Uzunluk önemlidir.
+Rastgele seçilen 24 bitlik bir nonce, doğum günü paradoksu nedeniyle yaklaşık 4.800 mesaj sonra %50 olasılıkla tekrarlanır.
+96 bitlik bir nonce ile $2^{32}$ mesajdan sonra bile bu olasılık yaklaşık on milyarda birdir.
+
+### Python ile deneyelim {#akis-tekrar-python}
+
+Aşağıdaki kodda üreteç olarak SHAKE-256 özet fonksiyonu kullanılıyor.
+
+```{.python code-line-numbers="true"}
+{{< include src/akis_anahtar_tekrari.py >}}
+```
+
+Çıktı:
+
+```text
+True
+Parola degisti: mavi kartal 7
+False
+```
+
+İkinci satırda Elmas, anahtarı hiç bilmeden Burak'a gönderilen parolayı okudu.
+Nonce değiştirildiğinde ise bu ilişki kayboldu.
+
+### Alıştırma: anahtar akışını bulun
+
+Ayşe iki mesajı aynı akışla şifreliyor.
+Elmas şunları biliyor: $M_1 = 10110010$, $C_1 = 01101001$ ve $C_2 = 11100100$.
+
+1. Anahtar akışı nedir?
+2. $M_2$ nedir?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $M_1 \oplus C_1 = 11011011$
+2. $C_2 \oplus 11011011 = 00111111$
+:::
+
+## Akış şifresi bütünlük sağlamaz
+
+Şifreli metinde bir bit çevrilirse açık metinde de **aynı konumdaki** bit çevrilir:
+
+$$(C \oplus \Delta) \oplus G(K, N) = M \oplus \Delta$$
+
+Elmas mesajı okuyamasa bile biçimini biliyorsa istediği yeri değiştirebilir.
+
+```{.python code-line-numbers="true"}
+{{< include src/akis_bit_degistirme.py >}}
+```
+
+Çıktı:
+
+```text
+Burak'a 900 TL gonder
+```
+
+Elmas anahtarı bilmeden 100 TL'yi 900 TL yaptı.
+Şifre çözme hatasız tamamlandığı için Burak bir sorun olduğunu anlamaz.
+
+Bu zayıflık Vernam şifresinde de vardır.
+Mükemmel gizlilik, bütünlük anlamına gelmez.
+
+::: {.callout-important}
+## Kural
+
+Akış şifresi tek başına kullanılmaz.
+Yanında mutlaka bir ileti kimlik doğrulama kodu (MAC) bulunmalıdır.
+Bugün bunun için ikisini birleştiren kimlik doğrulamalı şifreleme (AEAD) kullanılır.
+:::
+
+## Üreteç nasıl yapılır?
+
+| Yaklaşım | Temel yapı | Örnekler |
+|---|---|---|
+| **Donanım odaklı** | Doğrusal geri beslemeli kaydırmalı yazmaç (LFSR) | CSS (DVD), A5/1 (GSM), Trivium |
+| **Yazılım odaklı** | Bayt veya 32 bitlik sözcük işlemleri | RC4, Salsa20, ChaCha20 |
+| **Blok şifre tabanlı** | Blok şifreyle bir sayacı şifrelemek | AES-CTR, AES-GCM |
+
+### LFSR
+
+LFSR, her adımda bir bit kaydırılan küçük bir yazmaçtır.
+Çıkan bit akışa eklenir, boşalan yere ise bazı bitlerin XOR'u yazılır.
+
+Örnek: 4 bitlik yazmaç 1000 ile başlasın, son bit çıktı olsun, başa son iki bitin XOR'u yazılsın.
+Yazmaç 15 adımda başa döner ve şu akışı üretir:
+
+$$000100110101111$$
+
+LFSR donanımda çok ucuzdur, ama tek başına **güvenli değildir**.
+Yapısı doğrusal olduğundan $n$ bitlik bir LFSR'nin tamamı, ardışık $2n$ çıktı biti kullanılarak hesaplanabilir.
+Bu yüzden birkaç LFSR doğrusal olmayan bir yapıyla birleştirilir.
+Bu da her zaman yetmez: CSS ve A5/1 kırılmıştır.
+Trivium için ise bilinen pratik bir saldırı yoktur.
+
+## RC4: yaygın bir şifre nasıl çöktü? {#akis-rc4}
+
+RC4'ü 1987'de Ron Rivest tasarladı.
+Algoritma ticari sır olarak tutuldu, 1994'te internete sızdı.
+Birkaç satır kodla yazılabildiği ve hızlı olduğu için SSL/TLS'te ve Wi-Fi'da (WEP, WPA) yıllarca kullanıldı.
+
+### Nasıl çalışır?
+
+RC4'ün iç durumu, 0–255 arası sayıların bir sıralamasını tutan $S$ dizisi ile $i$ ve $j$ indekslerinden oluşur.
+
+1. **Anahtar zamanlama (KSA):** $S$ dizisi, anahtara göre karıştırılır.
+2. **Akış üretimi (PRGA):** Her adımda $S$ biraz daha karıştırılır ve bir baytlık anahtar akışı üretilir.
+
+```{.python code-line-numbers="true"}
+{{< include src/rc4_oyuncak.py >}}
+```
+
+Çıktı:
+
+```text
+bbf316e8d940af0ad3 Plaintext
+beklenen: 78, ölçülen: 163
+```
+
+### Zayıflık 1: akış rastgele görünmüyor
+
+İyi bir üreteçte her baytın 0 olma olasılığı $1/256$ olmalıdır.
+Mantin ve Shamir 2001'de, RC4'ün ikinci baytında bu olasılığın yaklaşık $2/256$ olduğunu gösterdi.
+Yukarıdaki çıktının ikinci satırı bu sapmayı ölçüyor: 0 değeri, beklenenin yaklaşık iki katı kadar çıkıyor.
+
+Bu tür sapmalar gerçek saldırılara dönüştü.
+Aynı mesaj çok sayıda farklı anahtarla şifrelenirse mesajın baytları istatistikle bulunabilir.
+AlFardan ve arkadaşları 2013'te TLS için iki saldırı gösterdi:
+
+| Hedef | Gereken veri |
+|---|---|
+| Mesajın ilk baytları (yaklaşık 220 bayt) | Yaklaşık $2^{30}$ oturum |
+| 16 baytlık bir HTTPS çerezi | $13 \cdot 2^{30}$ şifreleme |
+
+### Zayıflık 2: WEP
+
+RC4'ün nonce girdisi yoktur, bunu protokolün çözmesi gerekir.
+Wi-Fi'ın ilk güvenlik standardı WEP, 24 bitlik bir IV değerini anahtarın önüne ekledi: $IV \,\|\, K$.
+Bu tasarım üç ayrı nedenle çöktü:
+
+- **IV çok kısaydı:** Yalnızca $2^{24}$, yani yaklaşık 16,8 milyon farklı değer vardır.
+  Yoğun bir ağda IV'ler, dolayısıyla anahtar akışları kısa sürede tekrarlanır.
+- **Anahtarlar birbirine benziyordu:** Her paketin anahtarı yalnızca ilk üç baytta farklıdır ve bu baytlar herkese açıktır.
+  Fluhrer, Mantin ve Shamir 2001'de bu yapıdan ana anahtarın bulunabildiğini gösterdi.
+  2007'deki geliştirilmiş saldırıda yaklaşık 40.000 paket %50 başarı için yetti ve anahtar bir dakikadan kısa sürede bulundu.
+- **Bütünlük kontrolü anahtarsızdı:** WEP, MAC yerine CRC32 kullanıyordu.
+  CRC32 doğrusal olduğu için Elmas hem mesajı hem de kontrol değerini, anahtarı bilmeden uyumlu biçimde değiştirebilir.
+
+### Bugünkü durum
+
+- **TLS:** RFC 7465, 2015'te RC4 kullanımını yasakladı.
+- **Wi-Fi:** WEP ve RC4 kullanan WPA (TKIP) terk edildi, yerlerini AES tabanlı WPA2 ve WPA3 aldı.
+- **Kerberos:** Eski sistemlerle uyumluluk için uzun süre kaldı.
+  Microsoft, RC4 kullanımını Ocak 2026 güncellemeleriyle başlayarak aşamalı olarak kısıtladı.
+
+RC4 yeni hiçbir sistemde kullanılmamalıdır.
+
+### Alıştırma: mini RC4
+
+RC4'ü elle hesaplayabilmek için 256 yerine 4 kullanalım.
+$S = [0, 1, 2, 3]$, anahtar $[1, 3]$ ve bütün toplamlar mod 4 olsun.
+
+1. KSA sonunda $S$ dizisi ne olur?
+2. PRGA'nın ürettiği ilk üç değer nedir?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $S = [2, 1, 3, 0]$
+
+| $i$ | $j$ | Takastan sonra $S$ |
+|---|---|---|
+| 0 | $0 + 0 + 1 = 1$ | $[1, 0, 2, 3]$ |
+| 1 | $1 + 0 + 3 \equiv 0$ | $[0, 1, 2, 3]$ |
+| 2 | $0 + 2 + 1 = 3$ | $[0, 1, 3, 2]$ |
+| 3 | $3 + 2 + 3 \equiv 0$ | $[2, 1, 3, 0]$ |
+
+2. Anahtar akışı 3, 1, 3 olur.
+
+| $i$ | $j$ | Takastan sonra $S$ | Çıktı: $S[S[i] + S[j]]$ |
+|---|---|---|---|
+| 1 | $0 + 1 = 1$ | $[2, 1, 3, 0]$ | $S[2] = 3$ |
+| 2 | $1 + 3 \equiv 0$ | $[3, 1, 2, 0]$ | $S[2 + 3 \equiv 1] = 1$ |
+| 3 | $0 + 0 = 0$ | $[0, 1, 2, 3]$ | $S[3 + 0] = 3$ |
+:::
+
+## ChaCha20: modern akış şifresi
+
+ChaCha20'yi Daniel J. Bernstein 2008'de, kendi tasarımı Salsa20'yi geliştirerek yayımladı.
+Bugün TLS 1.3, WireGuard ve OpenSSH'de kullanılır.
+
+RC4'ten farkı, nonce ve sayacın tasarımın parçası olmasıdır.
+Girdiler, 32 bitlik 16 sözcükten oluşan $4 \times 4$ bir tabloya yerleştirilir:
+
+| | | | |
+|---|---|---|---|
+| sabit | sabit | sabit | sabit |
+| anahtar | anahtar | anahtar | anahtar |
+| anahtar | anahtar | anahtar | anahtar |
+| sayaç | nonce | nonce | nonce |
+
+Anahtar 256 bit, nonce 96 bit, sayaç 32 bittir.
+
+1. Tablo 20 tur boyunca karıştırılır: bir tur sütunlara, sonraki tur köşegenlere uygulanır.
+2. Karıştırılmış tablo ilk tabloyla toplanır.
+   Bu adım olmasaydı işlemler geriye doğru yürütülüp anahtar bulunabilirdi.
+3. Sonuç, 64 baytlık anahtar akışıdır.
+   Sonraki 64 bayt için sayaç bir artırılır.
+
+Karıştırmanın temel adımı olan **çeyrek tur**, yalnızca üç işlem kullanır: toplama, döndürme ve XOR.
+Bu yapıya İngilizce baş harfleriyle **ARX** denir.
+
+- **Hızlıdır:** Bu işlemler her işlemcide vardır, özel donanım gerekmez.
+- **Zamanlama saldırılarına dayanıklıdır:** Gizli veriye bağlı tablo araması veya dallanma yoktur.
+- **İstenen yerden başlanabilir:** Sayaç sayesinde akışın ortasındaki bir blok doğrudan üretilebilir, bloklar paralel hesaplanabilir.
+
+```{.python code-line-numbers="true"}
+{{< include src/chacha20_oyuncak.py >}}
+```
+
+Çıktı `True` olur: 40 satırdan kısa bu kod, kütüphaneyle aynı anahtar akışını üretir.
+
+## Gerçek kullanım: ChaCha20-Poly1305 {#akis-aead}
+
+ChaCha20 da tek başına bütünlük sağlamaz.
+Pratikte **Poly1305** adlı MAC ile birlikte, tek bir AEAD yapısı olarak kullanılır (RFC 8439).
+
+```{.python code-line-numbers="true"}
+{{< include src/chacha20_poly1305_demo.py >}}
+```
+
+Çıktı:
+
+```text
+22 38
+Burak'a 100 TL gönder
+Mesaj değiştirilmiş, reddedildi.
+```
+
+- Şifreli metin mesajdan 16 bayt uzundur, çünkü sonuna doğrulama etiketi eklenir.
+- `baslik` şifrelenmez, ama değiştirilirse mesaj yine reddedilir.
+- Önceki bit değiştirme saldırısı artık işe yaramaz.
+- Nonce kuralı burada da geçerlidir.
+  Tekrarlanırsa yalnızca gizlilik değil, bütünlük koruması da zarar görür.
+
+### Karşılaştırma
+
+| Özellik | RC4 | ChaCha20-Poly1305 | AES-GCM |
+|---|---|---|---|
+| **Tür** | Akış şifresi | Akış şifresi + MAC | Blok şifre kipi + MAC |
+| **Yapı** | $S$ dizisinde takas | ARX | AES sayaç kipi + GHASH |
+| **Nonce** | Yok | 96 bit | Genellikle 96 bit |
+| **Bütünlük** | Yok | Var | Var |
+| **Hızlı olduğu yer** | Yazılım | Yazılım, özel donanım gerekmez | AES komutları olan işlemciler |
+| **Durum** | Güvensiz | Güvenli | Güvenli |
+
+AES-GCM bir akış şifresi değil, bir blok şifre kipidir.
+Ancak o da bir anahtar akışı üretip mesajla XOR'ladığı için bu bölümdeki kurallar onun için de geçerlidir.
+
+## Bölüm özeti {#akis-bolum-ozeti}
+
+- **Fikir:** Kısa anahtardan uzun bir anahtar akışı üretilir ve mesajla XOR'lanır.
+- **Bedeli:** Mükemmel gizlilik yerine hesaplama gücüne dayalı güvenlik elde edilir.
+- **Nonce:** Aynı anahtar ve nonce çifti asla iki kez kullanılmaz.
+- **Bütünlük:** Akış şifresi mesajı değişikliğe karşı korumaz, MAC gerekir.
+- **RC4:** Akışındaki sapmalar ve WEP'teki yanlış kullanım nedeniyle terk edildi.
+- **Bugün:** ChaCha20-Poly1305 veya AES-GCM, sınanmış bir kütüphaneyle kullanılır.
+
+{{< include akis-sifreleri-quiz-tr.md >}}
+
+## İleri okuma {#akis-ileri-okuma}
+
+- C. Paar, J. Pelzl, *Understanding Cryptography*
+- [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439): ChaCha20 ve Poly1305
+- [RFC 7465](https://www.rfc-editor.org/rfc/rfc7465): RC4'ün TLS'te yasaklanması
+- S. Fluhrer, I. Mantin, A. Shamir (2001), *Weaknesses in the Key Scheduling Algorithm of RC4*
+- E. Tews, R.-P. Weinmann, A. Pyshkin (2007), [Breaking 104 bit WEP in less than 60 seconds](https://eprint.iacr.org/2007/120)
+- N. AlFardan ve ark. (2013), [On the Security of RC4 in TLS](https://www.usenix.org/system/files/conference/usenixsecurity13/sec13-paper_alfardan.pdf)
+- Microsoft (2026), [Kerberos'ta RC4 kullanımının kısıtlanması](https://support.microsoft.com/kb/5073381)

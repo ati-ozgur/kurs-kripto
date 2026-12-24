@@ -1,0 +1,463 @@
+# Sayısal İmzalar
+
+Bu bölümde, bir mesajı kimin yazdığının ve mesajın yolda değişip değişmediğinin herkese nasıl kanıtlanabildiğini göreceğiz.
+
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- Sayısal (dijital) imzanın sağladığı güvenceleri ve MAC ile arasındaki farkı açıklamak.
+- Küçük sayılarla RSA imzası atmak ve doğrulamak.
+- Python'da güvenli bir kütüphane ile imza atmak ve doğrulamak.
+- Bir imzaya ne zaman güvenileceğini algoritma, anahtar, sertifika ve zaman açısından değerlendirmek.
+
+## Neden sayısal imza?
+
+Farkında olmadan her gün çok sayıda sayısal imza doğrularız:
+
+| Alan | İmzalanan |
+|---|---|
+| **HTTPS** | Sitenin sertifikası, CA tarafından |
+| **Güncellemeler** | Yazılım paketi, üretici tarafından |
+| **e-İmza** | Resmî yazışmalar ve e-Devlet işlemleri |
+| **Pasaport** | Çipteki veriler, devlet tarafından |
+| **Banka kartı** | Çipli ödemede kart verileri |
+| **E-posta** | DKIM ile, gönderen alan adı tarafından |
+| **Git ve GitHub** | Commit ve etiketler |
+| **Kripto paralar** | Her işlem, paranın sahibi tarafından |
+
+### Islak imza ve sayısal imza
+
+| Özellik | Islak imza | Sayısal imza |
+|---|---|---|
+| **Belgeye bağ** | Her belgede aynı görünür | Belgenin içeriğinden hesaplanır |
+| **Belge değişirse** | İmza yerinde kalır | İmza geçersiz olur |
+| **Taklit** | Beceriyle mümkün | Özel anahtar olmadan pratikte imkânsız |
+| **Doğrulama** | Uzman incelemesi gerekebilir | Açık anahtarla herkes, çok kısa sürede |
+| **Kopya** | Aslından ayırt edilebilir | Kopya ile asıl aynıdır |
+
+Belgeye yapıştırılan taranmış imza resmi sayısal imza **değildir**.
+Resim kopyalanıp başka bir belgeye de yapıştırılabilir.
+
+### İmza neyi sağlar, neyi sağlamaz?
+
+| Güvence | Sağlar mı? | Anlamı |
+|---|---|---|
+| **Kimlik doğrulama** | Evet | İmzayı, özel anahtarın sahibi attı. |
+| **Bütünlük** | Evet | İmzadan sonra tek bir bit bile değişmedi. |
+| **İnkâr edilemezlik** | Evet | İmzalayan "ben imzalamadım" diyemez. |
+| **Gizlilik** | Hayır | Belgeyi herkes okuyabilir. |
+
+Gizlilik de gerekiyorsa belge önce imzalanır, sonra alıcının açık anahtarı kullanılarak ayrıca şifrelenir.
+Bu durumda alıcının adı da imzalanan metinde yer almalıdır.
+Yoksa Burak, kendisine gelen imzalı belgeyi başka birine, ona yazılmış gibi iletebilir.
+
+### Özet ya da MAC neden yetmez?
+
+| Güvence | Özet (SHA-256) | MAC (HMAC) | Sayısal imza |
+|---|---|---|---|
+| **Kazara bozulmayı yakalar** | Evet | Evet | Evet |
+| **Saldırganın değişikliğini yakalar** | Hayır | Evet | Evet |
+| **Kimlik doğrulama** | Hayır | İki taraf arasında | Herkese karşı |
+| **İnkâr edilemezlik** | Hayır | Hayır | Evet |
+| **Anahtar** | Yok | Ortak gizli anahtar | Anahtar çifti |
+
+MAC'te anahtar iki tarafta da vardır.
+Bu yüzden kodu Ayşe'nin mi Burak'ın mı ürettiği üçüncü bir kişiye kanıtlanamaz.
+
+## Özet fonksiyonunun rolü
+
+İmzalanan şey belgenin kendisi değil, özetidir.
+Bunun iki nedeni vardır:
+
+- **Hız ve boyut:** Belge ne kadar uzun olursa olsun, imzalanan değer kısa ve sabit uzunluktadır.
+- **Güvenlik:** Özet, imzalar üzerindeki cebirsel saldırıları bozar.
+  Örnekleri RSA kısmında göreceğiz.
+
+Girdideki tek karakterlik değişiklik özeti bütünüyle değiştirir:
+
+| Belge | SHA-256 özetinin başı |
+|---|---|
+| `Toplanti 14:00` | `a5adcf6eebaa4327…` |
+| `Toplanti 15:00` | `57fd41ba946f0dcf…` |
+
+Bu iki özet arasında 256 bitin 140'ı farklıdır.
+
+### Çakışma direnci neden şarttır?
+
+$H(M_1) = H(M_2)$ ise $M_1$ için atılan imza $M_2$ için de geçerlidir.
+Elmas aynı özete sahip iki belge hazırlayabilirse zararsız olanı Ayşe'ye imzalatır, sonra imzayı zararlı olana ekler.
+
+| Özet fonksiyonu | Durum | İmzada kullanılabilir mi? |
+|---|---|---|
+| MD5 | 2004'te çakışma bulundu | Hayır |
+| SHA-1 | 2017'de çakışma bulundu | Hayır |
+| SHA-256 | Bilinen pratik saldırı yok | Evet |
+
+### Alıştırma: özet ve imza
+
+1. 1 GB'lık bir dosyanın SHA-256 özeti kaç bittir?
+2. Belgenin yanında yalnızca SHA-256 özetini göndermek, Elmas'ın değişikliğini yakalar mı?
+3. 160 bit çıktılı ideal bir özet fonksiyonunda çakışma bulmak için yaklaşık kaç deneme gerekir?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. 256 bit.
+   Çıktının uzunluğu girdiye bağlı değildir.
+2. Hayır.
+   Elmas belgeyi değiştirip özeti de yeniden hesaplar.
+3. Doğum günü sınırı nedeniyle yaklaşık $2^{80}$.
+:::
+
+## RSA ile imza
+
+### İmza nasıl çalışır?
+
+{{< include diagrams/imza-akis.mermaid >}}
+
+Belge gizlenmez, imzayla birlikte açık olarak gider.
+
+RSA hem şifreleme hem imza için kullanılabilir, ama anahtarların rolü değişir:
+
+| | Asimetrik şifreleme | Sayısal imza |
+|---|---|---|
+| **Amaç** | Gizlilik | Kimlik, bütünlük, inkâr edilemezlik |
+| **Gönderen kullanır** | Alıcının açık anahtarı | Kendi özel anahtarı |
+| **Alıcı kullanır** | Kendi özel anahtarı | Gönderenin açık anahtarı |
+| **Anahtar çifti kimin?** | Alıcının | Gönderenin |
+| **RSA dolgusu** | OAEP | PSS |
+
+Karıştırmamak için kendinize şunu sorun: bu işlemi **yalnızca kim** yapabilmeli?
+Özel anahtar o kişinindir.
+
+### İmzalama ve doğrulama
+
+$h$, belgenin özetinden elde edilen sayı ($0 \le h < n$), $\sigma$ ise imza olsun.
+
+$$\sigma = h^d \bmod n \qquad\qquad \sigma^e \bmod n \stackrel{?}{=} h$$
+
+Ayşe **kendi özel** anahtarı $(d, n)$ ile imzalar.
+Burak **Ayşe'nin açık** anahtarı $(e, n)$ ile doğrular.
+
+Doğrulama, RSA şifrelemesiyle aynı nedenle çalışır.
+$e \cdot d \equiv 1 \pmod{\varphi(n)}$ olduğundan:
+
+$$\sigma^e = (h^d)^e = h^{e \cdot d} \equiv h \pmod n$$
+
+### Adım adım örnek {#imza-rsa-ornek}
+
+Asimetrik şifreleme bölümündeki anahtarları kullanalım.
+
+| Adım | Hesap | Sonuç |
+|---|---|---|
+| Anahtarlar | $p = 61$, $q = 53$ | $n = 3233$, $\varphi(n) = 3120$ |
+| Üsler | $17 \cdot 2753 \equiv 1 \pmod{3120}$ | $e = 17$, $d = 2753$ |
+| Özet | $h = H(\text{belge})$ | $h = 65$ (varsayım) |
+| İmzala | $65^{2753} \bmod 3233$ | $\sigma = 588$ |
+| Doğrula | $588^{17} \bmod 3233$ | $65 = h$, imza geçerli |
+| Belge değişirse | Yeni özet $h' = 66$ | $65 \ne 66$, imza geçersiz |
+
+### Ders kitabı imzası neden güvensiz?
+
+Özet ve dolgu kullanmayan yalın RSA imzası üç biçimde kötüye kullanılabilir:
+
+- **Sıfırdan sahte imza:** Elmas önce imzayı seçer, sonra ona uyan mesajı hesaplar.
+  $\sigma = 100$ için $m = 100^{17} \bmod 3233 = 1773$ olur ve $(1773, 100)$ geçerli bir çifttir.
+- **İmzaları çarpma:** 2'nin imzası 1027, 3'ün imzası 1857'dir.
+  $1027 \cdot 1857 \bmod 3233 = 2902$ sonucu 6'nın geçerli imzasıdır.
+  Elmas bunu özel anahtarı bilmeden üretir.
+- **Uzun belge:** $m < n$ olması gerekir.
+  Belge parçalanıp her parça ayrı imzalanırsa parçalar silinebilir veya yer değiştirebilir.
+
+Çözüm, belgenin özetini alıp **PSS** dolgusuyla imzalamaktır.
+Özet cebirsel ilişkiyi bozar, PSS ise yapı ve rastgelelik ekler.
+Bu yüzden aynı belge her seferinde farklı bir imza alır.
+
+### Alıştırma: kâğıt üzerinde imza
+
+$p = 5$, $q = 11$, $e = 3$ ve özet $h = 9$ veriliyor.
+
+1. $n$ ve $\varphi(n)$ kaçtır?
+2. $d$ kaçtır?
+3. İmza $\sigma$ kaçtır?
+4. İmzayı doğrulayın.
+5. $d$ sayısını kullanmadan geçerli bir $(h, \sigma)$ çifti üretin.
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $n = 5 \cdot 11 = 55$ ve $\varphi(n) = 4 \cdot 10 = 40$
+2. $d = 27$, çünkü $3 \cdot 27 = 81 = 2 \cdot 40 + 1$
+3. $\sigma = 9^{27} \bmod 55 = 4$
+4. $4^3 \bmod 55 = 64 \bmod 55 = 9 = h$, imza geçerli
+5. Örneğin $\sigma = 2$ seçilirse $h = 2^3 = 8$ olur ve $(8, 2)$ geçerli bir çifttir.
+:::
+
+## Python ile imza
+
+### Oyuncak imza
+
+Aşağıdaki kod, RSA imzasının iki formülünün doğrudan karşılığıdır.
+Yalnızca eğitim amaçlıdır: $n$ çok küçüktür ve dolgu yoktur.
+
+```{.python code-line-numbers="true"}
+{{< include src/oyuncak_imza.py >}}
+```
+
+Çıktı:
+
+```text
+226 1983
+True False
+```
+
+Bu kodda özet, mod $n$ alındığı için yalnızca 3233 farklı değer alabilir.
+Çakışma bulmak bu yüzden çok kolaydır: sahte belgenin sonuna 73 boşluk eklenirse özeti yine 226 olur ve eski imza sahte belge için de geçerli çıkar.
+
+### Gerçek imza: Ed25519
+
+```{.python code-line-numbers="true"}
+{{< include src/ed25519_imza.py >}}
+```
+
+Çıktı:
+
+```text
+64 bayt
+İmza geçerli.
+İMZA GEÇERSİZ!
+```
+
+- Dolgu veya özet fonksiyonu seçmek gerekmez, hata yapacak yer azdır.
+- `verify`, geçersiz imzada `False` döndürmez, `InvalidSignature` istisnası fırlatır.
+  İstisnayı yakalayıp görmezden gelen bir program, sahte imzayı kabul etmiş olur.
+
+RSA-PSS ile imzalama örneği, asimetrik şifreleme bölümündeki `rsa_cryptography_demo.py` dosyasındadır.
+
+### Alıştırma: sizce ne olur?
+
+1. Belgeye tek bir boşluk eklersek?
+2. Yanlış açık anahtarla doğrularsak?
+3. Aynı belgeyi iki kez imzalarsak?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. Özet tamamen değişir, `InvalidSignature` oluşur.
+2. İmza o anahtara ait olmadığı için yine `InvalidSignature` oluşur.
+3. Ed25519 aynı imzayı üretir.
+   RSA-PSS her seferinde farklı bir imza üretir ve hepsi geçerlidir.
+:::
+
+## Eliptik eğri imzaları
+
+### ECDSA nasıl imzalar?
+
+$G$ eğri üzerinde herkesin bildiği bir nokta, $q$ bu noktanın mertebesidir.
+Özel anahtar $d$, açık anahtar $Q = d \cdot G$ noktasıdır.
+
+1. Her imzada yeni ve gizli bir rastgele $k$ seçilir.
+2. $R = k \cdot G$ hesaplanır, $r$ bu noktanın $x$ koordinatından elde edilir.
+3. $s = k^{-1}(h + r \cdot d) \bmod q$ hesaplanır.
+4. İmza $\sigma = (r, s)$ çiftidir, P-256 eğrisinde 64 bayttır.
+
+Doğrulayan $d$ ve $k$ değerlerini bilmez, ama $Q$ ile şu noktayı hesaplayabilir:
+
+$$s^{-1}(h \cdot G + r \cdot Q) = s^{-1}(h + r \cdot d) \cdot G = k \cdot G = R$$
+
+Bulunan noktanın $x$ koordinatı $r$ ile uyuşuyorsa imza geçerlidir.
+
+### Aynı $k$ iki kez kullanılırsa {#imza-k-tekrari}
+
+ECDSA'nın kritik koşulu, $k$ değerinin gizli kalması ve **bir daha asla kullanılmamasıdır**.
+Tek bir tekrar özel anahtarı ele verir.
+
+İki imzada aynı $k$ varsa $r$ değerleri de aynıdır, yani Elmas tekrarı hemen fark eder.
+Küçük sayılarla $q = 101$, $r = 17$ olsun:
+
+| | 1. belge | 2. belge |
+|---|---|---|
+| Özet | $h_1 = 20$ | $h_2 = 55$ |
+| İmzadaki $s$ | $s_1 = 83$ | $s_2 = 88$ |
+
+Elmas önce $k$ değerini, sonra özel anahtarı bulur:
+
+$$k = (h_1 - h_2)(s_1 - s_2)^{-1} \bmod q = 66 \cdot 20 \bmod 101 = 7$$
+
+$$d = (s_1 \cdot k - h_1) \cdot r^{-1} \bmod q = 56 \cdot 6 \bmod 101 = 33$$
+
+Elmas yalnızca açık bilgileri, yani iki belgeyi ve iki imzayı kullandı.
+Eliptik eğri problemini çözmesi gerekmedi.
+
+```{.python code-line-numbers="true"}
+{{< include src/ecdsa_k_tekrari.py >}}
+```
+
+Çıktı `83 88 7 33` olur: iki imza, bulunan $k$ ve bulunan özel anahtar.
+
+**Gerçek örnek:** PlayStation 3 yalnızca Sony'nin ECDSA imzasını taşıyan yazılımı çalıştırıyordu.
+İmzalar üretilirken aynı $k$ değeri tekrar kullanılmıştı.
+2010'da araştırmacılar özel anahtarı bu yolla hesaplayabildiklerini gösterdi.
+
+Bugünkü çözüm, $k$ değerini rastgele seçmek yerine özel anahtardan ve mesajdan türetmektir.
+Ed25519 bunu zaten yapar, ECDSA için aynı yöntem RFC 6979'da tanımlanmıştır.
+
+### Hangi algoritma?
+
+| Algoritma | Güvenlik | Açık anahtar | İmza | Not |
+|---|---|---|---|---|
+| RSA-2048 (PSS) | 112 bit | 256 bayt | 256 bayt | Doğrulaması çok hızlı |
+| RSA-3072 (PSS) | 128 bit | 384 bayt | 384 bayt | Uzun ömürlü RSA için |
+| ECDSA P-256 | 128 bit | 64 bayt | 64 bayt | $k$ tekrarına karşı kırılgan |
+| Ed25519 | 128 bit | 32 bayt | 64 bayt | Deterministik, hataya dayanıklı |
+
+Güvenlik düzeyleri yaklaşıktır.
+Yeni bir sistemde önce Ed25519 düşünülmelidir.
+Uyumluluk gerekiyorsa ECDSA P-256 ya da RSA-PSS kullanılabilir.
+
+## Geçerli imza ne zaman güvenilirdir?
+
+İmzanın matematiksel olarak doğru çıkması tek başına yetmez.
+Şu beş soruya da olumlu cevap verilmelidir:
+
+| Soru | Nasıl kontrol edilir? |
+|---|---|
+| İmza matematiksel olarak doğru mu? | Açık anahtarla doğrulama |
+| Açık anahtar gerçekten bu kişiye mi ait? | Sertifika ve kök CA'ya ulaşan imza zinciri |
+| Sertifika bu amaç için mi verilmiş? | Anahtar kullanımı alanı: belge imzası, kod imzası, TLS |
+| Sertifika hâlâ geçerli mi, iptal edilmemiş mi? | CRL veya OCSP sorgusu |
+| İmza, sertifika geçerliyken mi atılmış? | Zaman damgası |
+
+### Zaman damgası
+
+Bilgisayarın saati değiştirilebildiği için imzalayanın yazdığı tarihe güvenilemez.
+Tarihi, güvenilen bir **zaman damgası otoritesi (TSA)** onaylar.
+
+{{< include diagrams/imza-zaman-damgasi.mermaid >}}
+
+- **Damga yoksa:** Özel anahtarı çalan kişi, belgeye eski bir tarih yazıp imzalayabilir.
+- **Damga varsa:** Sertifikanın süresi sonradan dolsa bile imzanın daha önce atıldığı kanıtlanır.
+
+TSA belgenin içeriğini görmez, yalnızca özeti görür.
+Bu yöntemin standardı RFC 3161'dir.
+
+### e-İmza ve 5070 sayılı Kanun
+
+Sayısal imza kriptografik bir tekniktir, elektronik imza ise hukuki bir kavramdır.
+Türkiye'de bu alanı 5070 sayılı Elektronik İmza Kanunu düzenler.
+
+Kanunun 4. maddesine göre **güvenli elektronik imza**:
+
+- Yalnızca imza sahibine bağlıdır.
+- Yalnızca imza sahibinin tasarrufundaki güvenli araçla (ör. akıllı kart) oluşturulur.
+- Nitelikli elektronik sertifikaya dayanarak imza sahibinin kimliğini tespit etmeyi sağlar.
+- İmzalanan veride sonradan değişiklik yapılıp yapılmadığını ortaya çıkarır.
+
+Kanunun 5. maddesine göre güvenli elektronik imza, elle atılan imza ile aynı hukuki sonucu doğurur.
+Aynı madde iki istisna sayar:
+
+- Kanunların resmî şekle veya özel bir merasime bağladığı işlemler.
+- Teminat sözleşmeleri.
+  Banka teminat mektupları ile Türkiye'de yerleşik sigorta şirketlerinin düzenlediği kefalet senetleri bu istisnanın dışındadır, yani güvenli elektronik imza ile yapılabilir.
+
+### İmza geçerliydi, ama… {#imza-vakalar}
+
+| Olay | Ne oldu? | Zayıf halka |
+|---|---|---|
+| **Stuxnet (2010)** | Zararlı yazılım, Realtek ve JMicron'a ait sertifikalarla imzalandı | Anahtarın korunması |
+| **PlayStation 3 (2010)** | ECDSA'da $k$ değeri tekrarlandı | Uygulama |
+| **DigiNotar (2011)** | Google dahil birçok site için sahte sertifika üretildi | Sertifika otoritesi |
+| **Flame (2012)** | MD5 çakışmasıyla sahte Microsoft imzası üretildi | Özet fonksiyonu |
+| **eMudhra (2026)** | Ara CA'ların özel anahtarları tahmin edilebilecek kadar küçüktü | Anahtar üretimi |
+
+Bu olayların hiçbirinde RSA'nın ya da eliptik eğrilerin matematiği kırılmadı.
+
+### Güncel örnek: özel anahtar = 4 {#imza-emudhra}
+
+Ekim 2026'da bir araştırmacı, Hindistan merkezli sertifika otoritesi eMudhra'nın sekiz ara CA sertifikasının özel anahtarlarını buldu.
+Hepsi 256'dan küçüktü: 4, 56, 66, 115, 155, 156, 230 ve 237.
+Oysa P-384 eğrisinde özel anahtar 384 bitlik, yani yaklaşık 116 basamaklı rastgele bir sayı olmalıydı.
+
+- **Neden:** Şirketin açıklamasına göre anahtar üretim törenindeki bir betik hatası, güçlü anahtarların yanında ikinci bir zayıf anahtar seti üretti ve yanlışlıkla bu set kullanıldı.
+- **Etki:** Bu anahtarları bulan herkes istediği web sitesi için sahte sertifika imzalayabilirdi.
+  Şirket, bu ara CA'lardan hiç sertifika verilmediğini açıkladı.
+- **Sonuç:** Sertifikalar iptal edildi, tarayıcılar ve işletim sistemleri bu sertifikaları engelledi.
+
+Küçük olan özel anahtardır.
+Açık anahtar $Q = 4 \cdot G$ uzun ve sıradan görünür, bu yüzden sorun yaklaşık 18 ay fark edilmedi.
+
+```{.python code-line-numbers="true"}
+{{< include src/zayif_anahtar.py >}}
+```
+
+Çıktı:
+
+```text
+Q.x = 0x138251cd52ac9298c1c8...
+Özel anahtar bulundu: d = 4
+```
+
+Özel anahtar 256'dan küçükse en fazla 255 deneme yeter.
+Rastgele seçilmiş 384 bitlik bir anahtarda ise bilinen en iyi yöntem yaklaşık $2^{192}$ adım gerektirir.
+Güvenlik, anahtarın rastgeleliği kadardır.
+
+## Kuantum sonrası imzalar
+
+RSA, ECDSA ve Ed25519 imzalarının üçü de Shor algoritmasıyla kırılabilir.
+Ancak tehdit, şifrelemedekinden farklıdır:
+
+| | Şifreleme | İmza |
+|---|---|---|
+| **Kırılan** | RSA, DH, ECDH | RSA, ECDSA, Ed25519 |
+| **Bugünkü risk** | Var: "şimdi topla, sonra çöz" | Yok: sahte imza ancak kuantum bilgisayar yapıldığında atılabilir |
+| **Asıl zorluk** | Uzun süre gizli kalacak veri | Uzun ömürlü cihazlar ve kök sertifikalar |
+| **Yeni standart** | ML-KEM | ML-DSA, SLH-DSA |
+
+Yine de beklemek doğru değildir.
+10–20 yıl sahada kalacak bir cihazın hangi güncelleme imzasını kabul edeceği bugünden belirlenir.
+
+### Bedeli: büyüyen imzalar
+
+| Algoritma | Temeli | Açık anahtar | İmza |
+|---|---|---|---|
+| Ed25519 | Eliptik eğri (kuantuma karşı güvensiz) | 32 bayt | 64 bayt |
+| ML-DSA-44 (FIPS 204) | Kafes | 1312 bayt | 2420 bayt |
+| ML-DSA-65 (FIPS 204) | Kafes | 1952 bayt | 3309 bayt |
+| SLH-DSA-128s (FIPS 205) | Özet fonksiyonu | 32 bayt | 7856 bayt |
+
+- **ML-DSA** genel amaçlı kullanım için ilk seçenektir.
+- **SLH-DSA** yalnızca özet fonksiyonunun güvenliğine dayanır, en temkinli seçenektir.
+- **FN-DSA (Falcon)** daha küçük imzalar hedefler.
+  FIPS 206 olarak yayımlanması planlanıyor, Aralık 2026 itibarıyla henüz yayımlanmadı.
+
+NIST'in geçiş planı (IR 8547, Ekim 2026) RSA, ECDSA ve EdDSA imzaları için şunu öngörür:
+
+| Tarih | Durum | Anlamı |
+|---|---|---|
+| 2030'dan sonra | Önerilmiyor (deprecated) | Kullanılabilir, ama risk kabul edilmiş olur |
+| 2035'ten sonra | Yasak (disallowed) | İmza üretmek için kullanılamaz |
+
+2024 taslağında 2030 tarihi yalnızca RSA-2048 gibi 112 bit güvenlikli anahtarlar içindi.
+Son hâlinde RSA-3072, P-256 ve Ed25519 da bu tarihe dahil edildi.
+Bu yüzden anahtarı büyütmek geçişi ertelemez.
+
+## Bölüm özeti {#imza-bolum-ozeti}
+
+- **Anahtarların rolü:** Özel anahtar imzalar, açık anahtar doğrular.
+- **Üç güvence:** Kimlik doğrulama, bütünlük ve inkâr edilemezlik sağlanır, gizlilik sağlanmaz.
+- **Önce özet:** Belgenin özeti imzalanır, bu yüzden çakışma direnci şarttır.
+- **Doğru uygulama:** PSS ya da Ed25519 kullanılır, $k$ tekrarlanmaz, anahtar tam rastgele üretilir.
+- **Güven zinciri:** Sertifika kimliği, zaman damgası tarihi kanıtlar.
+- **Geleceğe hazırlık:** ML-DSA ve SLH-DSA'ya geçiş başladı.
+
+{{< include sayisal-imza-quiz-tr.md >}}
+
+## İleri okuma {#imza-ileri-okuma}
+
+- C. Paar, J. Pelzl, *Understanding Cryptography*
+- W. Stallings, *Cryptography and Network Security*
+- R. Rivest, A. Shamir, L. Adleman (1978), *A Method for Obtaining Digital Signatures and Public-Key Cryptosystems*
+- NIST FIPS 186-5 (RSA, ECDSA, EdDSA), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA)
+- NIST IR 8547 (2026), [Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final)
+- RFC 8032 (Ed25519), RFC 6979 (deterministik ECDSA), RFC 3161 (zaman damgası)
+- [5070 sayılı Elektronik İmza Kanunu](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.5070.htm)
+- eMudhra olayı: [şirketin açıklaması](https://emudhra.com/en/post/certificate-security-incident) ve [Help Net Security haberi](https://www.helpnetsecurity.com/2026/10/21/emudhra-certificates-private-keys-compromised/)

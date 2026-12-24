@@ -1,0 +1,13 @@
+
+```{mermaid}
+sequenceDiagram
+    participant A as Ayşe
+    participant T as TSA (zaman damgası otoritesi)
+    participant B as Burak
+    Note over A: Belgeyi imzalar
+    A->>T: İmzanın özeti
+    Note over T: Özete güvenilir saati ekler,<br/>kendi özel anahtarıyla imzalar
+    T->>A: Zaman damgası
+    A->>B: Belge + imza + zaman damgası
+    Note over B: İmzayı ve damgayı doğrular
+```

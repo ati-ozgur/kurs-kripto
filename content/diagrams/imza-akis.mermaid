@@ -1,0 +1,16 @@
+
+```{mermaid}
+sequenceDiagram
+    participant A as Ayşe (imzalayan)
+    participant B as Burak (doğrulayan)
+    Note over A: 1. Belgenin SHA-256 özetini alır
+    Note over A: 2. Özeti kendi özel anahtarıyla imzalar
+    A->>B: Belge (açık) + imza
+    Note over B: 3. Gelen belgenin özetini alır
+    Note over B: 4. Özeti ve imzayı Ayşe'nin<br/>açık anahtarıyla doğrular
+    alt Uyuyor
+        Note over B: İmza geçerli
+    else Uymuyor
+        Note over B: İmza geçersiz
+    end
+```

@@ -1,4 +1,4 @@
-| Girdi A | Girdi B | Çıktı (A ⊕ B) |
+| Girdi A | Girdi B | Çıktı ($A \oplus B$) |
 |---|---|---|
 | 0 | 0 | 0 |
 | 0 | 1 | 1 |

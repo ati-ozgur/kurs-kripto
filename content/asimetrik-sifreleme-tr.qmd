@@ -497,7 +497,7 @@ NIST, Ağustos 2024'te üç standart yayımladı:
 | FIPS 204 | ML-DSA | Sayısal imza |
 | FIPS 205 | SLH-DSA | Sayısal imza |
 
-NIST'in geçiş planına (IR 8547) göre RSA ve ECC 2030'dan sonra kullanımdan kaldırılacak, 2035'ten sonra yasaklanacak.
+NIST'in geçiş planına (IR 8547, Ekim 2026) göre RSA ve ECC 2030'dan sonra önerilmeyecek, 2035'ten sonra yasaklanacak.
 Bugünkü uygulamalar genellikle **hibrittir**: X25519 ve ML-KEM birlikte kullanılır, biri kırılsa bile diğeri korur.
 Cloudflare verilerine göre 2026 sonbaharında kullanıcı trafiğinin yaklaşık %70'i bu tür bir anahtar değişimi kullanıyordu.
 

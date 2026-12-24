@@ -1,7 +1,7 @@
 ## Vernam 
 
 - 1917 yılında önerilmiştir.
-- Tek kullanımlık şifre anahtarı (One time padding)
+- Tek kullanımlık şifre anahtarı (one-time pad)
 - İlk güvenli şifreleme algoritmasıdır.
 - Anahtar (key) mesaj uzunluğu kadar bir rastgele bit sayısıdır.
 
@@ -22,12 +22,12 @@
 
 ### Vernam Örnek ikili çalışma
 
-| Velmar Örnek |  |
+| Vernam örneği |  |
 |---|---|
 | mesaj:      | 0  1  1  0  1  1  0  |
 | XOR         |  |
 | anahtar:    | 1  0  1  1  0  0  0  |
-| Sifrelenmis | 1  1  0  1  1  1  0  | 
+| şifrelenmiş: | 1  1  0  1  1  1  0  | 
 
 
 
@@ -42,7 +42,7 @@
 
 - çok hızlı şifreleme/deşifreleme
 - ama yazı kadar uzun anahtar ihtiyacı çok problemli.
-- Birde adı üstünde, bu anahtarın sadece 1 kere kullanılması durumunda güvenli.
+- Bir de adı üstünde, bu anahtarın sadece 1 kere kullanılması durumunda güvenli.
 
 
 ### Teorik güvence
