@@ -1,0 +1,490 @@
+# Örnek Final {#ornek-final .unnumbered}
+
+**Soru 1**
+
+Aşağıdaki durumların hangisinde şifreleme tek başına koruma **sağlayamaz**?
+
+A) Kafedeki Wi-Fi ağını dinleyen birinin banka trafiğini okumaya çalışması
+B) Kullanıcının, parolasını sahte bir banka sitesine kendi eliyle yazması
+C) Çalınan bir dizüstü bilgisayarın diskindeki dosyaların okunmaya çalışılması
+D) Bir internet sağlayıcısının mesajlaşma içeriklerini okumaya çalışması
+
+**Soru 2**
+
+Bir şirket, güvenlik için kendi geliştirdiği şifreleme algoritmasını kullanıyor ve algoritmayı kimseyle paylaşmıyor.
+Bu yaklaşımın en önemli sakıncası nedir?
+
+A) Gizli tutulan algoritmalar, açık algoritmalardan her zaman daha yavaş çalışır
+B) Algoritma gizli olduğu için şifreleme anahtarına artık gerek kalmaz
+C) Algoritma uzmanlarca incelenmediği için zayıflıkları fark edilmeden kalabilir
+D) Algoritması açıklanmayan bir şifrenin çıktısı karşı tarafça çözülemez
+
+**Soru 3**
+
+Elmas, Ayşe'nin bankaya gönderdiği şifreli havale mesajını okuyamıyor.
+Ancak mesajı yolda bozarak havale tutarını değiştirebiliyor ve banka bunu fark etmiyor.
+Bu sistemde hangi güvenlik hedefi eksiktir?
+
+A) Bütünlük
+B) Gizlilik
+C) Erişilebilirlik
+D) Anonimlik
+
+**Soru 4**
+
+Modern kriptografide bir şifrenin "güvenliği ispatlanmıştır" denmesi ne anlama gelir?
+
+A) Şifre bugüne kadar hiç kimse tarafından kırılamamıştır
+B) Şifre her türlü saldırıya ve her türlü kullanım hatasına karşı güvenlidir
+C) Şifrenin anahtar uzayı bütün anahtarları denemeye izin vermeyecek kadar büyüktür
+D) Şifreyi tanımlanan tehdit modelinde kırmak, zor olduğu bilinen bir problemi çözmeyi gerektirir
+
+**Soru 5**
+
+Aşağıdaki işlerin hangisinde, kriptografik olarak güvenli olmayan sıradan bir rastgele sayı üreteci kullanmak sakıncasızdır?
+
+A) Bir web sitesinde oturum çerezi üretmek
+B) Bir trafik benzetiminde araçların geliş zamanlarını seçmek
+C) Parolasını unutan kullanıcıya sıfırlama kodu göndermek
+D) Bir belge imzalanırken gereken tek kullanımlık değeri seçmek
+
+**Soru 6**
+
+Elmas, aşağıdaki değerlerin nasıl üretildiğini biliyor.
+Hangisini tahmin etmesi en zordur?
+
+A) Kullanıcının adı ve doğum tarihi birleştirilerek yazılmış 16 karakterlik parola
+B) İçinde bulunulan saniyeden türetilmiş 40 karakterlik kod
+C) Güvenli bir üreteçle harf ve rakamlardan seçilmiş 12 karakterlik parola
+D) 1 ile 1.000.000 arasında seçilmiş bir sayının 64 karakterlik özeti
+
+**Soru 7**
+
+İşletim sistemleri, donanım olaylarından kısa bir tohum toplar ve rastgele sayıları bu tohumla beslenen güvenli bir üreteçten (CSPRNG) verir.
+Bütün sayılar neden doğrudan donanım olaylarından alınmaz?
+
+A) Fiziksel rastgelelik yavaş toplanır, üreteç ise gizli tohumdan hızla çok sayı üretir
+B) Donanım olaylarından elde edilen sayılar saldırgan tarafından kolayca tahmin edilir
+C) Üretecin çıktıları, tohumu herkes tarafından bilinse bile tahmin edilemez
+D) Üretecin aynı tohumla her çalıştırmada farklı sayılar vermesi gerekir
+
+**Soru 8**
+
+Aynı model binlerce modem, fabrikadan çıkıp ilk kez açıldığında kendi gizli anahtarını üretiyor.
+İncelemede birçok modemin birbirinin **aynısı** olan anahtarlar ürettiği görülüyor.
+En olası neden nedir?
+
+A) Modemlerin kullandığı şifreleme algoritmasının herkes tarafından bilinmesi
+B) Modemlerin aynı internet sağlayıcısının ağına bağlanması
+C) Seçilen anahtarların gereğinden fazla uzun olması
+D) Üretecin, ilk açılışta yeterince belirsiz olmayan bir tohumla çalışması
+
+**Soru 9**
+
+Ayşe ile Burak hiç karşılaşmamış iki kişidir ve Elmas aralarındaki bütün hatları dinlemektedir.
+Yalnızca simetrik şifre kullanarak haberleşmek isterlerse karşılaşacakları ilk sorun nedir?
+
+A) Şifreli metnin açık metinden çok daha uzun olması
+B) Ortak anahtarı Elmas görmeden birbirlerine ulaştırmak
+C) Kullanacakları algoritmayı Elmas'tan gizli tutmak
+D) Şifreleme ve çözme işlemlerinin çok yavaş olması
+
+**Soru 10**
+
+Ayşe, her gün Burak'a yalnızca "evet" veya "hayır" yazıp aynı anahtarla şifreliyor.
+Kullandığı şifre rastgelelik içermiyor, yani aynı mesaj her zaman aynı şifreli metni veriyor.
+Elmas, anahtarı bilmeden hattı dinleyerek ne öğrenebilir?
+
+A) Kullanılan gizli anahtarı
+B) Hiçbir şey öğrenemez, çünkü mesajlar şifrelidir
+C) Hangi günlerde aynı cevabın verildiğini
+D) Burak'ın Ayşe'ye vereceği yanıtı
+
+**Soru 11**
+
+Burak 1 GB'lık bir dosyayı Vernam şifresiyle şifrelemek istiyor.
+Elinde yalnızca 1 MB rastgele anahtar olduğu için bu anahtarı arka arkaya tekrarlayarak 1 GB'a tamamlıyor.
+Bu durumda hangisi doğrudur?
+
+A) Mükemmel gizlilik kaybolur, çünkü aynı anahtar parçası birçok kez kullanılmıştır
+B) Mükemmel gizlilik korunur, çünkü anahtar artık dosyayla aynı uzunluktadır
+C) Mükemmel gizlilik korunur, çünkü 1 MB'lık anahtar denenemeyecek kadar uzundur
+D) Dosya geri çözülemez, çünkü XOR işlemi tekrar eden anahtarla çalışmaz
+
+**Soru 12**
+
+Aşağıdaki durumların hangisinde Vernam şifresini kullanmak gerçekçi bir seçimdir?
+
+A) Milyonlarca müşterisi olan bir alışveriş sitesinin ödeme sayfasını korumak
+B) Bir şirketin yüzlerce GB'lık günlük yedeğini buluta şifreli göndermesi
+C) Bir kullanıcının hiç tanışmadığı kişilere şifreli e-posta göndermesi
+D) Göreve çıkmadan önce elden anahtar alan bir diplomatın kısa mesajlar göndermesi
+
+**Soru 13**
+
+Akış şifresi, Vernam şifresinin hangi sorununu çözer ve karşılığında neyden vazgeçer?
+
+A) Şifrelemenin yavaşlığını çözer, anahtarın gizli olmasından vazgeçer
+B) Mesaj kadar uzun anahtar gereğini çözer, mükemmel gizlilikten vazgeçer
+C) Bütünlük eksikliğini çözer, şifreleme hızından vazgeçer
+D) Anahtar paylaşma gereğini çözer, algoritmanın açık olmasından vazgeçer
+
+**Soru 14**
+
+Bir mesajlaşma uygulaması, akış şifresinde hep aynı anahtarı kullanıyor.
+Nonce olarak bir sayaç kullanıyor, ama uygulama her yeniden açıldığında sayaç sıfırdan başlıyor.
+Bunun sonucu nedir?
+
+A) Sorun olmaz, çünkü nonce'un gizli olması zaten gerekmez
+B) Uygulama yeniden açıldıktan sonra gelen mesajlar çözülemez
+C) Farklı mesajlar aynı anahtar akışıyla şifrelenir ve gizlilikleri bozulur
+D) Elmas, nonce değerlerinden gizli anahtarı hesaplayabilir
+
+**Soru 15**
+
+Bir öğretmen, sınav notunu yalnızca akış şifresiyle şifreleyip okula gönderiyor.
+Elmas anahtarı bilmiyor, ama notun 45 olduğunu ve mesajın neresinde yazdığını biliyor.
+Mesajı yolda ele geçirirse ne yapabilir?
+
+A) Hiçbir şey yapamaz, çünkü anahtarı bilmeden mesajı değiştiremez
+B) Yalnızca mesajı bozup notu okunamaz hâle getirebilir
+C) Gizli anahtarı hesaplayıp öğretmenin bütün mesajlarını çözebilir
+D) Şifreli metni değiştirerek notun 95 olarak okunmasını sağlayabilir
+
+**Soru 16**
+
+Bir blok şifrenin anahtarı yalnızca **bir bit** uzatılıyor.
+Bütün anahtarları deneyen bir saldırganın yapacağı iş nasıl değişir?
+
+A) İki katına çıkar
+B) Anahtar uzunluğuyla orantılı olarak çok az artar
+C) Değişmez, çünkü blok uzunluğu aynı kalmıştır
+D) Eklenen bit tahmin edilebileceği için azalır
+
+**Soru 17**
+
+Yeni bir blok şifre deneniyor.
+Açık metnin tek bir biti değiştirildiğinde, şifreli bloğun da yalnızca tek bir biti değişiyor.
+Bu gözlem neyi gösterir?
+
+A) Şifrenin iyi tasarlandığını, çünkü hatalar bloğa yayılmıyor
+B) Anahtarın kısa olduğunu, çünkü değişiklik küçük kalıyor
+C) Şifrenin zayıf olduğunu, çünkü girdi ile çıktı arasındaki ilişki açıkça görülüyor
+D) Şifrenin geri çözülemeyeceğini, çünkü bloklar birbirine benziyor
+
+**Soru 18**
+
+S kutuları, DES ve AES'in doğrusal olmayan parçalarıdır.
+Bir tasarımcı, hız kazanmak için S kutularını tamamen kaldırırsa ne olur?
+
+A) Şifre yavaşlar, çünkü tur sayısını artırmak zorunlu hâle gelir
+B) Şifre doğrusal denklemlere dönüşür ve kolayca çözülür
+C) Şifre aynı güvenlikte kalır, çünkü güvenliği yalnızca anahtar sağlar
+D) Şifreli metin açık metinden uzun olur
+
+**Soru 19**
+
+Bir hastane, hasta tablosundaki kan grubu sütununu gizlemek için kan gruplarının kendisi yerine MD5 özetlerini saklıyor.
+Tabloyu ele geçiren Elmas ne yapabilir?
+
+A) Olası 8 kan grubunun özetini hesaplayıp her hastanın kan grubunu bulabilir
+B) Hiçbir şey yapamaz, çünkü özet fonksiyonları tek yönlüdür
+C) Yalnızca en sık görülen kan grubunu tahmin edebilir, diğerlerini bulamaz
+D) MD5'in gizli anahtarını bulup bütün özetlerin şifresini çözebilir
+
+**Soru 20**
+
+Aşağıdakilerden hangisi özet (hash) fonksiyonlarının kullanım alanlarından biri **değildir**?
+
+A) İndirilen bir dosyanın yolda bozulup bozulmadığını kontrol etmek
+B) Kullanıcı parolalarını, parolanın kendisini saklamadan doğrulamak
+C) Uzun bir belgeyi imzalamadan önce kısa ve sabit uzunlukta bir değere indirmek
+D) Gizli bir mektubu, alıcısının yeniden okuyabileceği şekilde şifrelemek
+
+**Soru 21**
+
+Bir özet fonksiyonunda aynı özete sahip iki farklı dosya **üretmek** mümkün hâle geliyor.
+Ancak önceden verilmiş bir dosyaya eş bulmak hâlâ imkânsız.
+Elmas bu durumda hangisini yapabilir?
+
+A) Ayşe'nin geçen yıl imzaladığı bir belgeye aynı özetli sahte bir eş bulmak
+B) Sızan bir parola özetinden parolanın kendisini hesaplamak
+C) Aynı özetli iki sözleşme hazırlayıp birini imzalatmak, sonra diğerini göstermek
+D) Bir üreticinin yayımladığı kurulum dosyasının yerine aynı özetli bir virüs koymak
+
+**Soru 22**
+
+Dosya kontrolünde hızlı özet fonksiyonları tercih edilirken, parola saklamada bilerek **yavaş** çalışan fonksiyonlar seçilir.
+Bunun nedeni nedir?
+
+A) Yavaş fonksiyonların çıktısı daha uzun olduğu için çakışma görülmez
+B) Sunucu her girişte bir kez hesaplar, saldırgan ise her tahminde aynı bedeli öder
+C) Yavaş fonksiyonlarda her kullanıcı için ayrı tuz seçmeye gerek kalmaz
+D) Yavaş fonksiyonlar, unutulan parolanın özetten geri bulunmasını sağlar
+
+**Soru 23**
+
+Sızan bir veritabanında, birbirini tanımayan yüzlerce kullanıcının parola özetlerinin **aynı** olduğu görülüyor.
+Bu durumun en olası açıklaması nedir?
+
+A) Kullanıcılar aynı yaygın parolayı seçmiştir ve parolalara tuz eklenmemiştir
+B) Özet fonksiyonunda çok sayıda çakışma oluşmuştur
+C) Parolalar özetlenmek yerine her kullanıcıya özel anahtarla şifrelenmiştir
+D) Her kullanıcıya farklı bir tuz verilmiştir, ama tuzlar gizli tutulmamıştır
+
+**Soru 24**
+
+Ayşe, mesajının sonuna SHA-256 özetini ekleyip ikisini de açık olarak gönderiyor.
+Burak özeti yeniden hesaplayıp gelen özetle karşılaştırıyor.
+Mesajı yolda ele geçiren Elmas, fark edilmeden değiştirebilir mi?
+
+A) Hayır, çünkü SHA-256 tek yönlüdür
+B) Hayır, çünkü mesajdaki tek bir değişiklik bile özeti tamamen değiştirir
+C) Evet, ama bunun için önce SHA-256'da bir çakışma bulması gerekir
+D) Evet, değiştirdiği mesajın özetini hesaplayıp eskisinin yerine koyar
+
+**Soru 25**
+
+Ayşe bankaya "Elmas'a 100 TL gönder" mesajını geçerli bir MAC etiketiyle yolluyor.
+Elmas bu mesajı etiketiyle birlikte kaydedip bankaya on kez daha gönderiyor ve banka hepsini uyguluyor.
+Bu saldırı neden başarılı olur?
+
+A) Elmas mesajı görünce gizli anahtarı da öğrendiği için
+B) Etiketler mesajla birlikte gönderildiğinde geçerliliğini yitirdiği için
+C) MAC, mesajın yeni mi yoksa eski bir kopya mı olduğunu göstermediği için
+D) Mesaj şifrelenmediği için MAC'in etiketi doğrulanamadığı için
+
+**Soru 26**
+
+Bir bankanın genel merkezi ile iki şubesi, mesajlarında **aynı** MAC anahtarını kullanıyor.
+Merkeze, "1. şubeden" gönderildiği yazan ve etiketi doğru çıkan bir mesaj geliyor.
+Merkez neyden emin olabilir?
+
+A) Mesajı kesinlikle 1. şubenin gönderdiğinden
+B) Mesajı anahtarı bilen birinin ürettiğinden, ama hangi şube olduğundan değil
+C) Mesajın içeriğini yolda kimsenin okuyamadığından
+D) Mesajın ilk kez gönderildiğinden, daha önce gelmiş bir kopya olmadığından
+
+**Soru 27**
+
+Bir web sitesi, kullanıcının tarayıcısında `kullanici=burak; rol=ogrenci` yazan bir çerez saklıyor.
+Kullanıcının bu çerezi değiştirip kendini `yonetici` yapması nasıl **anlaşılır**?
+
+A) Sunucu, yalnızca kendisinin bildiği bir anahtarla çereze MAC etiketi ekler
+B) Sunucu, çerezin sonuna içeriğin SHA-256 özetini ekler
+C) Sunucu, çerezi okunması zor olsun diye Base64 ile kodlar
+D) Sunucu, çerezi yalnızca HTTPS bağlantısı üzerinden gönderir
+
+**Soru 28**
+
+1000 çalışanı olan bir şirkette herkes, diğer herkesle ayrı ayrı gizli haberleşebilmek istiyor.
+Yalnızca simetrik şifre yerine asimetrik şifreleme de kullanmanın buradaki en büyük yararı nedir?
+
+A) Uzun mesajlar çok daha hızlı şifrelenir
+B) Anahtarların hiçbirini gizli tutmaya gerek kalmaz
+C) Her ikili için ayrı bir anahtar yerine, her kişiye bir anahtar çifti yeter
+D) Açık anahtarların kime ait olduğunu denetlemeye gerek kalmaz
+
+**Soru 29**
+
+Ayşe, bir forumda "Burak'ın açık anahtarı" başlığıyla paylaşılan bir anahtar buluyor ve gizli mesajını bununla şifreleyip gönderiyor.
+Buradaki asıl tehlike nedir?
+
+A) Açık anahtarı herkes gördüğü için mesajı herkes çözebilir
+B) Mesajı çözebilmesi için Burak'ın özel anahtarını da paylaşması gerekir
+C) Elmas, forumda yazan açık anahtardan özel anahtarı kolayca hesaplayabilir
+D) Anahtar aslında Elmas'a ait olabilir ve mesajı Burak yerine o okuyabilir
+
+**Soru 30**
+
+Ayşe, 2 GB'lık bir videoyu Burak'a gizli olarak göndermek istiyor ve Burak'ın doğrulanmış açık anahtarını biliyor.
+En uygun yöntem hangisidir?
+
+A) Videoyu küçük parçalara bölüp her parçayı Burak'ın açık anahtarıyla şifrelemek
+B) Videoyu rastgele bir simetrik anahtarla, bu anahtarı da Burak'ın açık anahtarıyla şifrelemek
+C) Videoyu kendi özel anahtarıyla şifreleyip Burak'a kendi açık anahtarını vermek
+D) Videoyu simetrik bir anahtarla şifreleyip anahtarı videonun yanında açık olarak göndermek
+
+**Soru 31**
+
+Ayşe ile Burak, Diffie-Hellman ile ortak bir anahtar kuruyor.
+Ancak gelen değerlerin gerçekten karşı taraftan geldiğini **doğrulamıyorlar**.
+Bu yöntem onları hangi durumda korur?
+
+A) Elmas hattı yalnızca dinliyor, gönderilenleri değiştiremiyorsa
+B) Elmas araya girip iki tarafa da kendi değerlerini gönderebiliyorsa
+C) Elmas, Burak'ın bilgisayarındaki gizli değeri ele geçirmişse
+D) Hiçbir durumda korumaz, çünkü gönderilen değerler açık olarak görülür
+
+**Soru 32**
+
+Bir elektronik oylamada seçmenler, beş adaydan birinin adını sunucunun açık anahtarıyla şifreleyip gönderiyor.
+Kullanılan yöntem rastgelelik içermiyor, yani aynı ad hep aynı şifreli metni veriyor.
+Elmas, Ayşe'nin şifreli oyunu ele geçirirse ne yapabilir?
+
+A) Hiçbir şey yapamaz, çünkü sunucunun özel anahtarını bilmiyor
+B) Şifreli oydan sunucunun özel anahtarını hesaplayabilir
+C) Beş adayın adını açık anahtarla kendisi şifreleyip Ayşe'nin oyuyla karşılaştırabilir
+D) Oyu ancak bütün seçmenlerin şifreli oylarını topladıktan sonra çözebilir
+
+**Soru 33**
+
+Bir telefon üreticisi, yazılım güncellemelerinin sahte olmadığını milyonlarca telefonun kontrol etmesini istiyor.
+Üretici bunun için neden MAC yerine sayısal imza seçmelidir?
+
+A) Sayısal imza MAC'ten daha hızlı hesaplandığı için
+B) MAC, büyük dosyalarda yapılan değişiklikleri fark edemediği için
+C) Sayısal imza, güncellemenin içeriğini rakiplerden gizlediği için
+D) MAC anahtarı her telefonda bulunurdu, onu çıkaran biri sahte güncelleme üretebilirdi
+
+**Soru 34**
+
+Elmas, Ayşe'nin sayısal olarak imzaladığı bir belgedeki imzayı kopyalayıp hiç görmediği başka bir belgeye ekliyor.
+Burak bu ikinci belgenin imzasını kontrol ederse ne olur?
+
+A) Doğrulama başarılı olur, çünkü imza gerçekten Ayşe'ye aittir
+B) Doğrulama başarısız olur, çünkü imza ilk belgenin özetine bağlıdır
+C) Doğrulama başarısız olur, çünkü bir imza yalnızca bir kez doğrulanabilir
+D) Doğrulama başarılı olur, ama belgenin tarihi yanlış görünür
+
+**Soru 35**
+
+Tarayıcınız bir alışveriş sitesine bağlandığınızda geçerli bir sertifika gördüğünü belirtiyor.
+Bundan hangi sonuç çıkarılabilir?
+
+A) Adres çubuğunda yazan alan adına ait sunucuyla şifreli konuştuğunuz
+B) Sitenin sahibinin dürüst ve denetlenmiş bir şirket olduğu
+C) Sitede zararlı yazılım veya sahte ürün bulunmadığı
+D) Kart bilgilerinizin sitenin veritabanında şifreli saklandığı
+
+**Soru 36**
+
+Ayşe'nin imzalama için kullandığı özel anahtar çalınıyor.
+Elmas'ın bu anahtarla attığı yeni imzaların kabul edilmesini önlemek için Ayşe öncelikle ne yapmalıdır?
+
+A) Açık anahtarını yayından kaldırıp gizli tutmalıdır
+B) Özel anahtarını koruyan parolayı değiştirmelidir
+C) Sertifikasını iptal ettirip yeni bir anahtar çifti üretmelidir
+D) Daha önce imzaladığı belgeleri aynı anahtarla yeniden imzalamalıdır
+
+**Soru 37**
+
+Bir bakanlık, duyurularını herkesin okuyabilmesini istiyor.
+Aynı zamanda herkes, duyurunun gerçekten bakanlıktan geldiğini ve değiştirilmediğini kontrol edebilmeli.
+Bakanlık ne yapmalıdır?
+
+A) Duyuruyu vatandaşların açık anahtarlarıyla şifrelemelidir
+B) Duyuruyu kendi özel anahtarıyla imzalamalıdır
+C) Duyurunun yanına SHA-256 özetini eklemelidir
+D) Duyuruyu vatandaşlarla paylaştığı ortak bir anahtarla şifrelemelidir
+
+**Soru 38**
+
+"Büyük bir kuantum bilgisayar yapıldığında **bütün** şifreler kırılacak" ifadesi için hangisi doğrudur?
+
+A) Doğrudur, çünkü kuantum bilgisayar bütün anahtarları aynı anda dener
+B) Doğrudur, çünkü hiçbir şifre hızlı bir bilgisayara karşı dayanamaz
+C) Yanlıştır, çünkü kuantum bilgisayarlar şifre kırmada hiçbir üstünlük sağlamaz
+D) Yanlıştır, çünkü RSA gibi sistemler kırılır, uzun anahtarlı simetrik şifreler dayanır
+
+**Soru 39**
+
+Elmas, bugün çözemediği şifreli internet trafiğini kaydedip kuantum bilgisayar çıkana kadar saklıyor.
+Bu yöntem aşağıdakilerden hangisi için en büyük tehlikedir?
+
+A) Onlarca yıl gizli kalması gereken askeri kayıtlar
+B) Birkaç dakika geçerli olan tek kullanımlık giriş kodları
+C) Akşam yayımlanacak olan bir basın bülteninin taslağı
+D) Yarın sona erecek bir indirim kampanyasının ayrıntıları
+
+**Soru 40**
+
+Yeni geliştirilen bir sistem uzun yıllar kullanılacak.
+Kullandığı algoritmalardan birinin bir gün kırılabileceği göz önüne alınırsa en doğru tasarım kararı hangisidir?
+
+A) Kırılmaması için yalnızca en uzun anahtarlı algoritmayı koda sabitlemek
+B) Algoritmanın adını gizli tutarak saldırganların onu incelemesini önlemek
+C) Algoritmayı, sistemi yeniden tasarlamadan değiştirilebilecek biçimde kurmak
+D) Kuantum bilgisayarlar yaygınlaşana kadar şifreleme kullanmayı ertelemek
+
+## Cevaplar {#ornek-final-cevaplar .unnumbered}
+
+1. B: Bağlantı şifreli olsa bile parola doğrudan saldırgana gider, çünkü kandırılan şifre değil, kullanıcıdır.
+2. C: Bir algoritmaya güven, açıkça yayımlanıp yıllarca saldırıya dayanmasıyla oluşur.
+   Gizlilik algoritmada değil, anahtarda olmalıdır.
+3. A: Elmas mesajı okuyamadığı için gizlilik sağlanmıştır.
+   Değişikliğin fark edilmemesi ise bütünlüğün eksik olduğunu gösterir.
+4. D: İspat, belirli bir saldırgan modeli ve bir zorluk varsayımı için geçerlidir.
+   Uygulama hatalarını veya modelin dışındaki saldırıları kapsamaz.
+5. B: Benzetimde sayıların düzgün dağılması yeterlidir, onları tahmin etmeye çalışan bir saldırgan yoktur.
+   Diğer üçünde tahmin edilen değer hesabın veya anahtarın ele geçirilmesine yol açar.
+6. C: Tahmin zorluğunu değerin uzunluğu değil, kaç olasılık arasından seçildiği belirler.
+   D şıkkında Elmas'ın en fazla bir milyon sayının özetini denemesi yeterlidir.
+7. A: Tohum gizli ve yeterince belirsiz olduğu sürece üretecin çıktıları pratikte tahmin edilemez.
+   Tohum bilinirse bütün çıktılar yeniden hesaplanabilir.
+8. D: Yeni açılan cihazlar henüz çok az entropi toplamıştır.
+   Aynı tohumla başlayan üreteçler aynı anahtarları verir.
+9. B: İki taraf da aynı anahtarı bilmek zorundadır.
+   Anahtar dinlenen hattan açık olarak gönderilirse Elmas da onu öğrenir.
+10. C: Aynı şifreli metinler, aynı mesajın gönderildiğini ele verir.
+    Şifrelemenin genellikle rastgelelik içermesinin nedeni budur.
+11. A: Anahtarın yeterince uzun görünmesi yetmez, bütünüyle rastgele ve tek kullanımlık olması gerekir.
+    Aynı parçayla şifrelenen bölümler XOR'lanınca anahtar denklemden düşer.
+12. D: Anahtarlar önceden güvenle teslim edilmiştir ve mesajlar kısa olduğu için uzun süre yeter.
+    Diğer üçünde mesaj kadar uzun anahtarları paylaşmak pratik değildir.
+13. B: Kısa bir anahtardan uzun bir anahtar akışı üretilir.
+    Güvenlik artık matematiksel kesinliğe değil, saldırganın hesaplama gücünün sınırlı olmasına dayanır.
+14. C: Aynı anahtar ve nonce çifti aynı anahtar akışını üretir.
+    İki şifreli metin XOR'lanınca akış denklemden düşer ve geriye iki mesajın XOR'u kalır.
+15. D: Elmas, şifreli metinde ilgili konumu 45 ile 95'in XOR'uyla değiştirir.
+    Akış şifresi bütünlük sağlamadığı için okul değişikliği fark etmez.
+16. A: Her ek bit, olası anahtar sayısını ikiye katlar.
+    Bu yüzden 128 bitlik bir anahtar, 64 bitliğe göre iki kat değil, $2^{64}$ kat daha fazla deneme gerektirir.
+17. C: İyi bir blok şifrede tek bitlik bir değişiklik, çıktı bitlerinin yaklaşık yarısını değiştirir.
+    Buna çığ etkisi denir.
+18. B: Geri kalan işlemler yer değiştirme, XOR ve doğrusal karıştırmadır.
+    Birkaç açık ve şifreli metin çifti gören Elmas, denklemleri çözerek şifreyi kırar.
+19. A: Özet fonksiyonu tek yönlüdür, ama olası girdi sayısı azsa hepsi denenebilir.
+    MD5 yerine SHA-256 kullanmak da bu sorunu çözmez.
+20. D: Özet tek yönlüdür, mektup özetinden geri elde edilemez.
+    Alıcının okuyabilmesi için anahtarla geri çözülebilen bir şifre gerekir.
+21. C: Çakışma saldırısında Elmas iki dosyayı da kendisi hazırlar.
+    A ve D için mevcut bir dosyaya eş bulmak, B için özeti tersine çevirmek gerekir.
+22. B: Bir girişte saniyenin onda biri kadar beklemek kullanıcıyı rahatsız etmez.
+    Milyarlarca parola deneyecek saldırgan içinse aynı süre saldırıyı yıllara yayar.
+23. A: Aynı girdi her zaman aynı özeti verir.
+    Kullanıcı başına farklı tuz eklenseydi aynı parolaların özetleri de farklı olurdu.
+24. D: Özet hesaplamak için gizli bir bilgi gerekmez, bunu Elmas da yapabilir.
+    MAC'in gizli anahtar kullanmasının nedeni budur.
+25. C: Kopyalanan mesaj değişmediği için etiketi de doğrudur.
+    Bunu önlemek için mesaja sıra numarası, zaman bilgisi veya nonce eklenir.
+26. B: MAC, etiketi üretenin anahtarı bildiğini gösterir.
+    Anahtarı üç taraf bildiği için 2. şube de 1. şubenin adına geçerli bir etiket üretebilir.
+27. A: Kullanıcı çerezi değiştirebilir, ama anahtarı bilmediği için yeni içeriğe uygun etiketi üretemez.
+    Özeti ise herkes hesaplayabilir, HTTPS de çerezi kullanıcının kendisinden korumaz.
+28. C: Simetrik şifreyle her ikili için ayrı bir anahtar, yani yaklaşık yarım milyon anahtar gerekir.
+    Asimetrik şifrelemede 1000 anahtar çifti yeterlidir.
+29. D: Açık anahtarın gizli olması gerekmez, ama kime ait olduğunun doğrulanması gerekir.
+    Sertifikalar bu sorunu çözmek için kullanılır.
+30. B: Asimetrik şifreleme yavaş olduğu için yalnızca kısa anahtara, simetrik şifreleme ise büyük veriye uygulanır.
+    Bu yapıya hibrit şifreleme denir.
+31. A: Görünen değerlerden ortak anahtarı hesaplamak pratikte mümkün değildir.
+    Araya girebilen Elmas ise iki tarafla ayrı ayrı anahtar kurar, bunu önlemek için kimlik doğrulama gerekir.
+32. C: Açık anahtarla herkes şifreleme yapabilir, bu yüzden az sayıdaki olası mesaj denenebilir.
+    Şifrelemeye rastgele dolgu eklemek bunu önler.
+33. D: MAC'te doğrulayan da imzalayanla aynı gizli anahtarı bilir.
+    Sayısal imzada telefonlarda yalnızca açık anahtar bulunur, onunla imza üretilemez.
+34. B: Sayısal imza, ıslak imzadan farklı olarak belgenin içeriğine göre hesaplanır.
+    Belge değişirse aynı imza artık geçerli olmaz.
+35. A: Sertifika, açık anahtarı alan adına bağlar, sitenin niyeti hakkında bir şey söylemez.
+    Dolandırıcılar da kendi alan adları için geçerli sertifika alabilir.
+36. C: Çalınan anahtar matematiksel olarak hâlâ geçerli imza üretir.
+    Doğrulayanların bu anahtara artık güvenmemesi gerektiğini öğrenmesi iptalle olur.
+37. B: Gizlilik istenmediği için şifrelemeye gerek yoktur, gereken kaynak ve bütünlük kontrolüdür.
+    Özeti ise herkes hesaplayabildiği için kaynağı kanıtlamaz.
+38. D: Kuantum algoritmaları, çarpanlara ayırma gibi belirli yapıdaki problemlerde çok hızlıdır.
+    Simetrik şifrelerde ise kazanç sınırlıdır, uzun anahtar yeterli korumayı sağlar.
+39. A: Tehlike, verinin ne kadar süre gizli kalması gerektiğine bağlıdır.
+    Diğer üçü, kuantum bilgisayar çıktığında değerini çoktan yitirmiş olur.
+40. C: Bu yaklaşıma kripto çeviklik denir.
+    Bir algoritmanın ne zaman kırılacağı önceden bilinemez, bu yüzden değişime hazır olmak gerekir.

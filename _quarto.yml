@@ -37,6 +37,7 @@ book:
     - content/sayisal-imza-quiz.qmd
     - content/kuantum.qmd
     - content/kuantum-quiz.qmd
+    - content/ornek-final.qmd
 #    - ozet.qmd
     - kaynaklar.qmd
 
