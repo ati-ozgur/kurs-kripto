@@ -1,0 +1,3 @@
+cryptography
+kyber-py        # yalnızca pqc_demo.py
+dilithium-py    # yalnızca pqc_demo.py
