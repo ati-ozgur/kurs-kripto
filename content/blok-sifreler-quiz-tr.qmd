@@ -1,0 +1,104 @@
+# Quiz: Blok Şifreler {#blok-quiz .unnumbered}
+
+**Soru 1**
+
+Anahtar sabitken bir blok şifre neden permütasyon olmalıdır?
+
+A) Daha hızlı çalışması için
+B) Anahtarın kısa kalması için
+C) Her şifreli blok tek bir açık bloğa geri çözülebilsin diye
+D) Şifreli blok açık bloktan kısa olsun diye
+
+**Soru 2**
+
+Açık metindeki tek bir bitin etkisinin bütün şifreli bloğa dağılmasına ne denir?
+
+A) Yayılma
+B) Karıştırma
+C) Dolgu
+D) Tuzlama
+
+**Soru 3**
+
+Feistel yapısındaki $F$ fonksiyonu için hangisi doğrudur?
+
+A) Tersinir olmak zorundadır
+B) Anahtar kullanamaz
+C) Yalnızca son turda uygulanır
+D) Tersinir olması gerekmez
+
+**Soru 4**
+
+Bir Feistel turunda $L = 1100$, $R = 0011$ ve $F(R, K) = 0101$ ise yeni yarılar nedir?
+
+A) $L = 1100$, $R = 0110$
+B) $L = 0011$, $R = 1001$
+C) $L = 1001$, $R = 0011$
+D) $L = 0011$, $R = 0101$
+
+**Soru 5**
+
+DES'in terk edilmesinin asıl nedeni nedir?
+
+A) S kutularında arka kapı bulunması
+B) Feistel yapısının kırılması
+C) 56 bitlik anahtarın kaba kuvvetle bulunabilmesi
+D) Tur sayısının fazla olması
+
+**Soru 6**
+
+2DES'in 112 bitlik anahtarı neden 112 bitlik güvenlik sağlamaz?
+
+A) Ortada buluşma saldırısı yaklaşık $2^{57}$ işlemle anahtarları bulur
+B) İki anahtar her zaman eşittir
+C) Blok 128 bittir
+D) İkinci şifreleme birincisini geri alır
+
+**Soru 7**
+
+Sweet32 saldırısı 3DES'in hangi özelliğinden yararlanır?
+
+A) Tur sayısından
+B) 64 bitlik blok uzunluğundan
+C) S kutularının gizli olmasından
+D) Anahtarın 168 bit olmasından
+
+**Soru 8**
+
+AES'te hangi işlem bir sütunun dört baytını birbirine karıştırır?
+
+A) SubBytes
+B) ShiftRows
+C) AddRoundKey
+D) MixColumns
+
+**Soru 9**
+
+$GF(2^8)$ içinde $2 \cdot \texttt{81}$ nedir? (Değerler onaltılıktır, indirgeme değeri `11b`.)
+
+A) `02`
+B) `19`
+C) `1b`
+D) `82`
+
+**Soru 10**
+
+Aşağıdakilerden hangisi AES-128 ile AES-256 arasındaki farklardan biri **değildir**?
+
+A) Anahtar uzunluğu
+B) Tur sayısı
+C) Blok uzunluğu
+D) Tur anahtarı sayısı
+
+## Quiz Cevaplar {#blok-quiz-cevaplar .unnumbered}
+
+1. C: İki açık blok aynı şifreli bloğa gitseydi Burak hangisinin gönderildiğini bilemezdi.
+2. A: Karıştırma ise anahtar ile şifreli metin arasındaki ilişkiyi karmaşıklaştırır.
+3. D: Şifre çözerken $F$ yeniden hesaplanır ve XOR ile geri alınır.
+4. B: Yeni sol yarı eski sağ yarıdır, yeni sağ yarı $1100 \oplus 0101 = 1001$ olur.
+5. C: 1998'de Deep Crack bir anahtarı 56 saatte buldu.
+6. A: Elmas iki yönden ilerler ve ortadaki değerleri karşılaştırır.
+7. B: Yaklaşık $2^{32}$ bloktan sonra çakışma beklenir.
+8. D: ShiftRows ise baytları farklı sütunlara dağıtır.
+9. B: Kaydırınca `102` olur, $\texttt{102} \oplus \texttt{11b} = \texttt{19}$.
+10. C: Blok, AES'in üç türünde de 128 bittir.

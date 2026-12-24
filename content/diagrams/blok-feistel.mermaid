@@ -1,0 +1,10 @@
+
+```{mermaid}
+flowchart TB
+    L["Sol yarı: L"] --> X(("XOR"))
+    R["Sağ yarı: R"] --> F["F fonksiyonu"]
+    K["Tur anahtarı"] --> F
+    F --> X
+    X --> R2["Yeni sağ yarı: L xor F(R, K)"]
+    R --> L2["Yeni sol yarı: R"]
+```

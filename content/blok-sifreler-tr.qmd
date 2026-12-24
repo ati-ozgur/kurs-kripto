@@ -1,0 +1,422 @@
+# Blok Şifreler
+
+Bu bölümde, bugün diskten mesajlaşmaya kadar neredeyse her yerde kullanılan AES'in nasıl çalıştığını göreceğiz.
+Oraya, selefi DES'in neden terk edildiğini anlayarak ulaşacağız.
+
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- Blok şifre ile akış şifresinin farkını açıklamak.
+- Feistel yapısında şifre çözmenin neden kolay olduğunu göstermek.
+- DES'in neden güvensiz kaldığını anlatmak.
+- AES'in bir turundaki dört işlemi ve her birinin görevini bilmek.
+- Blok boyutunun da anahtar uzunluğu kadar önemli olduğunu açıklamak.
+
+## Blok şifre nedir?
+
+**Blok şifre**, sabit uzunluktaki bir bit grubunu (blok) gizli bir anahtarla aynı uzunlukta başka bir bloğa çevirir.
+$n$ blok uzunluğunu, $k$ anahtar uzunluğunu göstersin:
+
+$$E: \{0,1\}^k \times \{0,1\}^n \to \{0,1\}^n \qquad\qquad D(K, E(K, M)) = M$$
+
+| Şifre | Blok uzunluğu | Anahtar uzunluğu |
+|---|---|---|
+| DES | 64 bit | 56 bit |
+| 3DES | 64 bit | 168 bit |
+| AES | 128 bit | 128, 192 veya 256 bit |
+
+Akış şifresi ile karşılaştırırsak:
+
+| | Akış şifresi | Blok şifre |
+|---|---|---|
+| **Çalışma birimi** | Bit veya bayt | Blok, ör. 16 bayt |
+| **Anahtarın görevi** | Anahtar akışı üretmek | Bloğu bloğa eşleyen bir tablo seçmek |
+| **Bir bitlik değişiklik** | Çıktıda yalnızca aynı bit değişir | Çıktı bloğundaki bitlerin yaklaşık yarısı değişir |
+| **Örnek** | ChaCha20 | AES |
+
+### Dev bir tablo gibi düşünmek {#blok-permutasyon}
+
+Anahtar sabitken blok şifre, olası her blok için bir karşılık veren dev bir tablodur.
+Şifre çözülebilsin diye iki farklı blok aynı sonuca gidemez.
+Yani tablo, blokların bir sıralanışı, başka bir deyişle bir **permütasyondur**.
+
+3 bitlik bloklar için $2^3 = 8$ olası blok ve $8! = 40\,320$ farklı tablo vardır.
+Bu tablo küçük olduğu için kâğıda yazılabilir.
+128 bitlik bloklar için ise tabloda $2^{128}$ satır olurdu, bunu hiçbir bilgisayar saklayamaz.
+Blok şifre, tabloyu saklamak yerine istenen satırı kısa bir anahtardan **hesaplar**.
+
+İyi bir blok şifrede Elmas, anahtarı bilmiyorsa bu tabloyu rastgele seçilmiş bir permütasyondan pratikte ayırt edememelidir.
+
+### Karıştırma ve yayılma
+
+Claude Shannon, 1949'da iyi bir şifre için iki ilke önerdi:
+
+- **Karıştırma (confusion):** Anahtar ile şifreli metin arasındaki ilişki olabildiğince karmaşık olmalıdır.
+  Bunu genellikle küçük yerine koyma tabloları (**S kutuları**) sağlar.
+- **Yayılma (diffusion):** Açık metindeki tek bir bitin etkisi bütün şifreli bloğa dağılmalıdır.
+  Bunu yer değiştirme ve karma işlemleri sağlar.
+
+İkisi de tek seferde yeterince güçlü olmaz.
+Bu yüzden blok şifreler aynı basit adımları **turlar** hâlinde tekrarlar.
+Her turda anahtardan türetilen farklı bir **tur anahtarı** kullanılır.
+
+## DES ve Feistel yapısı
+
+ABD standartlar kurumu 1970'lerin başında ortak bir şifreleme standardı için çağrı yaptı.
+IBM'in tasarımı, ulusal güvenlik kurumu NSA'in de katkısıyla 1977'de **DES** (*Data Encryption Standard*) adıyla standart oldu.
+
+### Feistel yapısı {#blok-feistel}
+
+DES, tasarımcılarından Horst Feistel'in adını taşıyan bir yapı kullanır.
+Blok iki yarıya bölünür ve her turda şu yapılır:
+
+$$L_{i} = R_{i-1} \qquad\qquad R_{i} = L_{i-1} \oplus F(R_{i-1}, K_i)$$
+
+{{< include diagrams/blok-feistel.mermaid >}}
+
+Bu yapının güzelliği şifre çözmededir.
+$R_{i-1}$ değeri $L_i$ olarak aynen durduğu için Burak $F$ fonksiyonunu yeniden hesaplayıp XOR ile geri alabilir:
+
+$$R_{i-1} = L_i \qquad\qquad L_{i-1} = R_i \oplus F(L_i, K_i)$$
+
+Yani $F$ fonksiyonunun **tersinir olması gerekmez**.
+Son turdan sonra iki yarı yer değiştirilirse şifre çözme, aynı algoritmanın tur anahtarları **ters sırayla** kullanılmış hâli olur.
+Bu, 1970'lerin donanımında önemliydi: tek bir devre hem şifreliyor hem çözüyordu.
+
+### Python ile oyuncak Feistel
+
+```{.python code-line-numbers="true"}
+{{< include src/feistel_oyuncak.py >}}
+```
+
+Çıktı:
+
+```text
+4f4b -> e712
+b'OK'
+32 32
+```
+
+Son satır, $F$ fonksiyonunun 3 ve 253 için aynı sonucu verdiğini, yani tersinin olmadığını gösteriyor.
+Şifre yine de sorunsuz çözüldü.
+
+### Alıştırma: iki turlu Feistel {#blok-feistel-alistirma}
+
+8 bitlik blok 4 bitlik iki yarıya bölünüyor ve $F(R, K) = R \land K$ (bit bit VE) alınıyor.
+$L_0 = 1010$, $R_0 = 0110$, $K_1 = 1100$ ve $K_2 = 0101$ olsun.
+Son turdaki yer değiştirmeyi yapmayın.
+
+1. $L_1$ ve $R_1$ nedir?
+2. $L_2$ ve $R_2$ nedir?
+3. $L_2$, $R_2$ ve anahtarlardan başlayarak $L_1$ değerini geri bulun.
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $L_1 = R_0 = 0110$ ve $R_1 = 1010 \oplus (0110 \land 1100) = 1010 \oplus 0100 = 1110$
+2. $L_2 = R_1 = 1110$ ve $R_2 = 0110 \oplus (1110 \land 0101) = 0110 \oplus 0100 = 0010$
+3. $L_1 = R_2 \oplus (L_2 \land K_2) = 0010 \oplus 0100 = 0110$
+:::
+
+### DES'in içi
+
+DES, 64 bitlik bloğu 16 Feistel turundan geçirir.
+Her turda $F$ fonksiyonu dört adım uygular:
+
+1. **Genişletme:** 32 bitlik yarı, bazı bitler tekrarlanarak 48 bite çıkarılır.
+2. **Anahtar:** Sonuç, 48 bitlik tur anahtarıyla XOR'lanır.
+3. **S kutuları:** 48 bit, 6 bitlik 8 parçaya bölünür.
+   Her S kutusu 6 biti 4 bite çevirir ve toplam 32 bit elde edilir.
+4. **Permütasyon:** 32 bitin yerleri değiştirilir, böylece sonraki turda farklı S kutularına giderler.
+
+S kutuları, DES'in doğrusal olmayan tek parçasıdır.
+Onlar olmasaydı bütün şifre, bilinen birkaç blokla çözülebilen bir denklem sistemine dönüşürdü.
+
+::: {.callout-note}
+## S kutularının sırrı
+
+S kutularının tasarım ölçütleri 1977'de açıklanmadı ve bu, NSA'in bir arka kapı koyduğu şüphesini doğurdu.
+IBM'den Don Coppersmith, ölçütleri 1994'te yayımladı.
+Kutular, o sırada kamuya açık olarak bilinmeyen **diferansiyel kriptanalize** karşı bilerek güçlendirilmişti.
+Ölçütler de bu saldırıyı ele vermemek için saklanmıştı.
+:::
+
+### DES neden terk edildi? {#blok-des-kirilma}
+
+DES'i bitiren, tasarımındaki bir hata değil, **56 bitlik anahtarıdır**.
+$2^{56}$ yaklaşık 72 katrilyon anahtar demektir, ama bu sayı denenebilir:
+
+| Tarih | Kim? | Süre |
+|---|---|---|
+| Haziran 1997 | DESCHALL, internetteki gönüllü bilgisayarlar | 96 gün |
+| Temmuz 1998 | EFF'nin 250 bin dolarlık özel makinesi Deep Crack | 56 saat |
+| Ocak 1999 | Deep Crack ve distributed.net birlikte | 22 saat 15 dakika |
+
+Anahtar uzunluğunun etkisini görmek için saniyede $10^{12}$ anahtar deneyen bir saldırgan düşünelim:
+
+| Anahtar | Bütün anahtarları deneme süresi |
+|---|---|
+| 56 bit | Yaklaşık 20 saat |
+| 128 bit | Yaklaşık $10^{19}$ yıl, evrenin yaşının yaklaşık 800 milyon katı |
+
+Anahtara eklenen her bit süreyi **ikiye katlar**.
+
+### Çözüm denemesi: 2DES ve 3DES {#blok-3des}
+
+Akla ilk gelen, DES'i iki farklı anahtarla iki kez uygulamaktır.
+Anahtar 112 bit olur, ama güvenlik neredeyse hiç artmaz.
+
+Elinde bir açık metin ve şifreli metin çifti olan Elmas şunu yapar:
+
+1. Açık metni $2^{56}$ olası ilk anahtarın hepsiyle şifreler ve sonuçları saklar.
+2. Şifreli metni $2^{56}$ olası ikinci anahtarın hepsiyle çözer.
+3. İki listede **ortada buluşan** değerleri arar.
+
+Böylece $2^{112}$ yerine yaklaşık $2^{57}$ işlem yeter, bedeli ise çok büyük bir bellektir.
+Buna **ortada buluşma saldırısı** (*meet-in-the-middle*) denir.
+Adı benzese de asimetrik şifrelemedeki "ortadaki adam" saldırısıyla ilgisi yoktur.
+
+Bu yüzden DES üç kez uygulandı:
+
+$$C = E(K_3, D(K_2, E(K_1, M)))$$
+
+**3DES**'in anahtarı 168 bittir, ama aynı saldırı nedeniyle güvenliği yaklaşık 112 bittir.
+Ortadaki işlemin çözme ($D$) olmasının nedeni uyumluluktur: üç anahtar eşit seçilirse 3DES, DES'e dönüşür.
+
+3DES'in iki sorunu kaldı: yavaştır ve bloğu hâlâ 64 bittir.
+NIST, 3DES'i 1 Ocak 2024'te standartlarından çıkardı.
+Bugün yalnızca eskiden şifrelenmiş verileri çözmek için kullanılabilir.
+
+### Küçük blok neden tehlikeli? {#blok-sweet32}
+
+64 bitlik blokta $2^{64}$ olası değer vardır.
+Doğum günü paradoksu nedeniyle, rastgele görünen şifreli bloklar arasında yaklaşık $2^{32}$ bloktan sonra bir **çakışma** beklenir.
+Bu yalnızca 32 GiB veri eder.
+Yaygın kullanım biçimlerinde böyle bir çakışma, iki açık metin bloğunun XOR'unu ele verir.
+
+2016'daki **Sweet32** saldırısı bunu uygulamada gösterdi.
+Araştırmacılar, 3DES kullanan bir HTTPS bağlantısında 610 GB trafik toplayarak bir oturum çerezini buldular.
+AES'in 128 bitlik bloğunda aynı sınır yaklaşık $2^{64}$ bloktur, yani 295 milyon terabayt.
+
+## AES {#blok-aes}
+
+NIST, 1997'de DES'in yerini alacak şifre için **herkese açık bir yarışma** başlattı.
+Dünyanın her yerinden gelen 15 aday, yıllarca uzmanların saldırılarına açık tutuldu.
+2000'de Belçikalı Joan Daemen ve Vincent Rijmen'in **Rijndael** tasarımı kazandı ve 2001'de AES (*Advanced Encryption Standard*) adıyla FIPS 197 standardı oldu.
+
+Anahtar uzunluğu tur sayısını belirler:
+
+| | Anahtar | Tur sayısı | Tur anahtarı |
+|---|---|---|---|
+| AES-128 | 16 bayt | 10 | 11 |
+| AES-192 | 24 bayt | 12 | 13 |
+| AES-256 | 32 bayt | 14 | 15 |
+
+Blok üçünde de 16 bayttır.
+
+### Durum: 4 x 4 baytlık tablo
+
+AES, bloğu **durum** adı verilen bir tabloda tutar.
+Baytlar tabloya **sütun sütun** yerleştirilir:
+
+| | Sütun 0 | Sütun 1 | Sütun 2 | Sütun 3 |
+|---|---|---|---|---|
+| **Satır 0** | $b_0$ | $b_4$ | $b_8$ | $b_{12}$ |
+| **Satır 1** | $b_1$ | $b_5$ | $b_9$ | $b_{13}$ |
+| **Satır 2** | $b_2$ | $b_6$ | $b_{10}$ | $b_{14}$ |
+| **Satır 3** | $b_3$ | $b_7$ | $b_{11}$ | $b_{15}$ |
+
+### Bir turun dört işlemi {#blok-aes-tur}
+
+| İşlem | Ne yapar? | Görevi |
+|---|---|---|
+| **SubBytes** | Her baytı S kutusundaki karşılığıyla değiştirir | Karıştırma |
+| **ShiftRows** | 1, 2 ve 3 numaralı satırları 1, 2 ve 3 bayt sola kaydırır | Sütunlar arası yayılma |
+| **MixColumns** | Her sütunun dört baytını birbirine karıştırır | Sütun içi yayılma |
+| **AddRoundKey** | Durumu tur anahtarıyla XOR'lar | Anahtarı işe katmak |
+
+{{< include diagrams/blok-aes-turlari.mermaid >}}
+
+Şekil AES-128 içindir.
+Son turda MixColumns yoktur.
+Baştaki AddRoundKey ise önemlidir: anahtar katılmadan yapılan ilk işlemleri Elmas da yapabilir, yani bunlar güvenliğe katkı sağlamaz.
+
+AES bir Feistel şifresi **değildir**: her turda bloğun yarısı değil, tamamı işlenir.
+Bu yüzden dört işlemin de tersi olmalıdır.
+Şifre çözerken işlemlerin tersleri ters sırayla uygulanır.
+
+### SubBytes ve S kutusu
+
+AES'te tek bir S kutusu vardır ve 256 baytın her birini başka bir bayta eşler.
+Örneğin `00` baytı `63`, `53` baytı `ed` olur.
+Hiçbir bayt kendisine eşlenmez.
+
+DES'in aksine kutunun nasıl üretildiği açıktır: baytın aşağıda anlatılan aritmetikteki çarpmaya göre tersi alınır, sonra bitleri sabit bir kuralla karıştırılır.
+Ters alma, saldırılara dayanıklı ve doğrusal olmayan bir işlemdir.
+
+### Baytlarla çarpma {#blok-gf}
+
+MixColumns baytları çarpar, ama sonucun yine bir bayt kalması gerekir.
+Bunun için $GF(2^8)$ adı verilen bir sayı sistemi kullanılır.
+Kurallar basittir:
+
+- **Toplama** XOR'dur.
+- **2 ile çarpma:** Bitler bir sola kaydırılır.
+  Sonuç 8 biti aşarsa `11b` ile XOR'lanır.
+- **3 ile çarpma:** $3 \cdot x = (2 \cdot x) \oplus x$.
+
+Örnek (değerler onaltılık):
+
+- $2 \cdot \texttt{57} = \texttt{ae}$, çünkü sonuç 8 bite sığar.
+- $2 \cdot \texttt{80}$: Kaydırınca `100` olur ve 8 biti aşar.
+  $\texttt{100} \oplus \texttt{11b} = \texttt{1b}$.
+- $3 \cdot \texttt{57} = \texttt{ae} \oplus \texttt{57} = \texttt{f9}$.
+
+### MixColumns
+
+Her sütun şu matrisle çarpılır:
+
+$$\begin{pmatrix} 2 & 3 & 1 & 1 \\ 1 & 2 & 3 & 1 \\ 1 & 1 & 2 & 3 \\ 3 & 1 & 1 & 2 \end{pmatrix} \begin{pmatrix} \texttt{d4} \\ \texttt{bf} \\ \texttt{5d} \\ \texttt{30} \end{pmatrix} = \begin{pmatrix} \texttt{04} \\ \texttt{66} \\ \texttt{81} \\ \texttt{e5} \end{pmatrix}$$
+
+İlk baytı birlikte hesaplayalım:
+
+$$(2 \cdot \texttt{d4}) \oplus (3 \cdot \texttt{bf}) \oplus \texttt{5d} \oplus \texttt{30} = \texttt{b3} \oplus \texttt{da} \oplus \texttt{5d} \oplus \texttt{30} = \texttt{04}$$
+
+Çıktıdaki her bayt, sütundaki dört baytın hepsine bağlıdır.
+ShiftRows bir sütunun baytlarını dört ayrı sütuna dağıttığı için, iki turun sonunda tek bir bayt bütün bloğu etkiler.
+
+### Anahtar genişletme
+
+AES-128'de 16 baytlık anahtardan 11 tur anahtarı, yani 176 bayt üretilir.
+Her yeni 4 baytlık sözcük, kendinden önceki sözcük ile dört önceki sözcüğün XOR'udur.
+Her dördüncü sözcükte araya bayt döndürme, S kutusu ve tura özel bir sabit girer.
+Böylece turlar birbirinden farklılaşır.
+
+### Alıştırma: AES'in işlemleri {#blok-aes-alistirma}
+
+1. $GF(2^8)$ içinde $2 \cdot \texttt{6e}$ ve $3 \cdot \texttt{6e}$ nedir?
+2. Durumun 1 numaralı satırı `a1 b2 c3 d4` ise ShiftRows sonrasında ne olur?
+3. MixColumns bütün turlardan çıkarılsaydı ne olurdu?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $2 \cdot \texttt{6e} = \texttt{dc}$ ve $3 \cdot \texttt{6e} = \texttt{dc} \oplus \texttt{6e} = \texttt{b2}$
+2. `b2 c3 d4 a1`
+3. Kalan işlemler baytları birbirine karıştırmaz.
+   Açık metindeki bir bayt, çıktıda yalnızca bir baytı etkilerdi.
+   Şifre 16 bağımsız küçük tabloya bölünür ve kolayca çözülürdü.
+:::
+
+## Python ile AES
+
+### Oyuncak AES-128
+
+Aşağıdaki kod, AES-128'in şifreleme yönünü sıfırdan kuruyor.
+S kutusu bile hazır tablodan alınmıyor, yukarıdaki kuralla hesaplanıyor.
+
+```{.python code-line-numbers="true"}
+{{< include src/aes_oyuncak.py >}}
+```
+
+Çıktı:
+
+```text
+69c4e0d86a7b0430d8cdb78070b4c55a
+True
+```
+
+İlk satır, FIPS 197 belgesindeki örneğin sonucuyla aynıdır.
+İkinci satır, rastgele bir blokta kütüphaneyle aynı sonucu verdiğimizi gösteriyor.
+
+::: {.callout-warning}
+## `modes.ECB()` burada neden var?
+
+Kütüphanede tek bir bloğu şifrelemenin yolu budur.
+Birden fazla bloğu bu şekilde şifrelemek **güvensizdir**, çünkü aynı bloklar hep aynı çıktıyı verir.
+:::
+
+### Çığ etkisi: bir bit bütün bloğa yayılıyor {#blok-cig}
+
+`1` ve `0` karakterleri arasında tek bir bit fark vardır.
+Bu farkın turlar boyunca nasıl büyüdüğüne bakalım.
+
+```{.python code-line-numbers="true"}
+{{< include src/aes_cig_etkisi.py >}}
+```
+
+Çıktı:
+
+```text
+tur  farkli bayt  farkli bit
+  0            1           1
+  1            4          18
+  2           16          50
+  3           16          69
+  4           16          62
+  5           16          68
+  6           16          62
+  7           16          63
+  8           16          60
+  9           16          61
+ 10           16          61
+```
+
+- **Tur 1:** Fark bir sütuna, yani 4 bayta yayıldı.
+- **Tur 2:** 16 baytın hepsi değişti.
+- **Sonrası:** 128 bitin yaklaşık yarısı farklı.
+  Rastgele iki blok arasında da bu kadar fark beklenir.
+
+## AES ne kadar güvenli?
+
+Yirmi yılı aşkın incelemeye rağmen AES'e karşı pratik bir saldırı bulunamadı.
+Bilinen en iyi genel saldırı (*biclique*, 2011), AES-128 için kaba kuvvetin $2^{128}$ işlemini $2^{126{,}1}$ işleme indirir.
+Bu, uygulamada hiçbir şeyi değiştirmez.
+
+Gerçek tehlikeler başka yerdedir:
+
+- **Yan kanallar:** S kutusunu tablodan okuyan yazılımlarda, önbellek süreleri anahtar hakkında bilgi sızdırabilir.
+  Modern işlemcilerdeki özel AES komutları (AES-NI gibi) hem bunu önler hem de çok hızlıdır.
+- **Yanlış kullanım:** AES yalnızca 16 baytı şifreler.
+  Uzun mesajlara nasıl uygulandığı, yani **çalışma kipi**, güvenliği belirler.
+- **Anahtar yönetimi:** Koda gömülü, tahmin edilebilir veya sızdırılmış bir anahtarı hiçbir şifre koruyamaz.
+
+### Kuantum bilgisayarlar
+
+Grover algoritması, anahtar arama süresinin kareköküne inmeyi vaat eder.
+Kâğıt üzerinde AES-128 için bu $2^{64}$ adımdır, ama adımların art arda yapılması gerektiği için uygulaması çok zordur.
+AES-256'da kuramsal sınır bile $2^{128}$ adımdır, bu yüzden uzun ömürlü veriler için AES-256 önerilir.
+
+### Karşılaştırma
+
+| Özellik | DES | 3DES | AES |
+|---|---|---|---|
+| **Yıl** | 1977 | 1990'lar | 2001 |
+| **Yapı** | Feistel, 16 tur | Üç kez DES, 48 tur | Yerine koyma ve permütasyon, 10-14 tur |
+| **Blok** | 64 bit | 64 bit | 128 bit |
+| **Anahtar** | 56 bit | 168 bit (güvenlik 112) | 128, 192, 256 bit |
+| **Tasarım süreci** | Ölçütler gizli tutuldu | DES'in uzantısı | Açık yarışma |
+| **Bugün** | Kırıldı | Standarttan çıkarıldı | Kullanılmalı |
+
+NIST, çok büyük veri miktarları için Rijndael'in 256 bit bloklu biçimini de standartlaştırmayı planlıyor.
+Bu, AES'in yerini almayacak, onu tamamlayacak.
+
+## Bölüm özeti {#blok-bolum-ozeti}
+
+- **Blok şifre:** Sabit uzunlukta bir bloğu, anahtarın seçtiği bir permütasyonla başka bir bloğa çevirir.
+- **İki ilke:** Karıştırmayı S kutuları, yayılmayı yer değiştirme ve karma işlemleri sağlar.
+- **Feistel:** $F$ tersinir olmasa bile şifre çözülür, tur anahtarlarının sırası ters çevrilir.
+- **DES:** 56 bitlik anahtarı yüzünden kırıldı, tasarımı yüzünden değil.
+- **3DES:** Güvenliği 112 bittir, 64 bitlik bloğu yüzünden o da terk edildi.
+- **AES:** SubBytes, ShiftRows, MixColumns ve AddRoundKey işlemlerini 10, 12 veya 14 tur tekrarlar.
+- **Eksik parça:** AES tek bir bloğu korur, uzun mesajlar için bir çalışma kipi gerekir.
+
+## İleri okuma {#blok-ileri-okuma}
+
+- C. Paar, J. Pelzl, *Understanding Cryptography*
+- J. Daemen, V. Rijmen, *The Design of Rijndael*
+- C. Shannon (1949), *Communication Theory of Secrecy Systems*
+- [NIST FIPS 197](https://csrc.nist.gov/pubs/fips/197/final): AES
+- D. Coppersmith (1994), [The Data Encryption Standard (DES) and its strength against attacks](https://people.clarkson.edu/class/cs456/CoppersmithDES.pdf)
+- K. Bhargavan, G. Leurent (2016), [Sweet32: Birthday attacks on 64-bit block ciphers](https://sweet32.info/)
+- A. Bogdanov, D. Khovratovich, C. Rechberger (2011), [Biclique Cryptanalysis of the Full AES](https://eprint.iacr.org/2011/449)
+- NIST (2023), [3DES standardının geri çekilmesi](https://csrc.nist.gov/news/2023/nist-to-withdraw-sp-800-67-rev-2)

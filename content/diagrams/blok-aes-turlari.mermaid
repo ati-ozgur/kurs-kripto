@@ -1,0 +1,12 @@
+
+```{mermaid}
+flowchart TB
+    P["Açık metin (16 bayt)"] --> A0["AddRoundKey: ilk anahtar"]
+    A0 --> T["Tur 1-9:<br/>SubBytes, ShiftRows,<br/>MixColumns, AddRoundKey"]
+    T --> S["Tur 10:<br/>SubBytes, ShiftRows,<br/>AddRoundKey"]
+    S --> C["Şifreli metin (16 bayt)"]
+    K["Anahtar (16 bayt)"] --> G["Anahtar genişletme:<br/>11 tur anahtarı"]
+    G --> A0
+    G --> T
+    G --> S
+```

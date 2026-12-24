@@ -21,6 +21,8 @@ book:
     - content/simetrik-sifreler-quiz-tr.qmd
     - content/stream-cipher.qmd
     - content/akis-sifreleri-quiz-tr.qmd
+    - content/blok-sifreler-tr.qmd
+    - content/blok-sifreler-quiz-tr.qmd
     - content/hash-functions-tr.qmd
     - content/hash-functions-quiz-tr.qmd
     - content/message-authentication-codes-tr.qmd
