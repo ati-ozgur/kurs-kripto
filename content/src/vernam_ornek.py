@@ -1,16 +1,16 @@
 import secrets
 
 def metni_bitlere_cevir(metin: str) -> str:
-    """Metindeki her karakteri 8 bitlik (ASCII/UTF-8) binary dizisine dönüştürür."""
-    return ''.join(f"{ord(c):08b}" for c in metin)
+    """Metni UTF-8 baytlarına çevirir, her baytı 8 bit olarak yazar."""
+    return ''.join(f"{bayt:08b}" for bayt in metin.encode("utf-8"))
 
 def bitleri_metne_cevir(bit_dizisi: str) -> str:
-    """8'er bitlik parçaları tekrar karakterlere dönüştürür."""
-    karakterler = [bit_dizisi[i:i+8] for i in range(0, len(bit_dizisi), 8)]
-    return ''.join(chr(int(b, 2)) for b in karakterler)
+    """8'er bitlik parçaları baytlara, baytları UTF-8 metne dönüştürür."""
+    baytlar = bytes(int(bit_dizisi[i:i+8], 2) for i in range(0, len(bit_dizisi), 8))
+    return baytlar.decode("utf-8")
 
 def rastgele_anahtar_uret(bit_uzunlugu: int) -> str:
-    """Kriptografik olarak güvenli 'True Random' bit dizisi üretir."""
+    """Kriptografik olarak güvenli rastgele bit dizisi üretir."""
     return ''.join(str(secrets.randbelow(2)) for _ in range(bit_uzunlugu))
 
 def vernam_xor(veri_bitleri: str, anahtar_bitleri: str) -> str:
