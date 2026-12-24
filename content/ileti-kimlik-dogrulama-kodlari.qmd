@@ -50,12 +50,12 @@ Alıcı özeti doğrulasa bile mesajın kimden geldiğini anlayamaz.
 Bu noktada **MAC** özetleme sürecine gizli anahtar ekler.
 
 
-{{< include ./diagrams/mac-man-in-middle-attack.mermaid >}}
+{{< include ./diagrams/mac-ortadaki-adam.mermaid >}}
 
 
 ## MAC ve Kriptografik Özet Karşılaştırması
 
-{{< include ./tables/table-hash-vs-mac-tr.md >}}
+{{< include ./tables/tablo-ozet-mac-karsilastirmasi.md >}}
 
 
 ## HMAC (Hash-based MAC)
@@ -72,4 +72,4 @@ Günümüzde en yaygın kullanılan MAC yapılarından biridir.
 
 
 
-{{< include mac-sunum-ozeti-tr.md >}}
+{{< include mac-sunum-ozeti.md >}}

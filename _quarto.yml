@@ -9,38 +9,38 @@ book:
   author: "Atilla Özgür"
   date: today
   date-format: "YYYY-MM-DD"
-  cover-image: cover.png
+  cover-image: kapak.png
 
   chapters:
     - index.qmd
     - content/giris.qmd
-    - content/giris-quiz-tr.qmd
-    - content/random-numbers.qmd
-    - content/random-numbers-quiz-tr.qmd
+    - content/giris-quiz.qmd
+    - content/rastgele-sayilar.qmd
+    - content/rastgele-sayilar-quiz.qmd
     - content/simetrik-sifreler.qmd
-    - content/simetrik-sifreler-quiz-tr.qmd
-    - content/stream-cipher.qmd
-    - content/akis-sifreleri-quiz-tr.qmd
-    - content/blok-sifreler-tr.qmd
-    - content/blok-sifreler-quiz-tr.qmd
-    - content/calisma-kipleri-tr.qmd
-    - content/calisma-kipleri-quiz-tr.qmd
-    - content/hash-functions-tr.qmd
-    - content/hash-functions-quiz-tr.qmd
-    - content/message-authentication-codes-tr.qmd
-    - content/message-authentication-codes-quiz-tr.qmd
-    - content/aead-tr.qmd
-    - content/aead-quiz-tr.qmd
-    - content/asimetrik-sifreleme-tr.qmd
-    - content/asimetrik-sifreleme-quiz-tr.qmd
-    - content/sayisal-imza-tr.qmd
-    - content/sayisal-imza-quiz-tr.qmd
-    - content/kuantum-tr.qmd
-    - content/kuantum-quiz-tr.qmd
-#    - summary.qmd
-    - references.qmd
+    - content/simetrik-sifreler-quiz.qmd
+    - content/akis-sifreleri.qmd
+    - content/akis-sifreleri-quiz.qmd
+    - content/blok-sifreler.qmd
+    - content/blok-sifreler-quiz.qmd
+    - content/calisma-kipleri.qmd
+    - content/calisma-kipleri-quiz.qmd
+    - content/ozet-fonksiyonlari.qmd
+    - content/ozet-fonksiyonlari-quiz.qmd
+    - content/ileti-kimlik-dogrulama-kodlari.qmd
+    - content/ileti-kimlik-dogrulama-kodlari-quiz.qmd
+    - content/aead.qmd
+    - content/aead-quiz.qmd
+    - content/asimetrik-sifreleme.qmd
+    - content/asimetrik-sifreleme-quiz.qmd
+    - content/sayisal-imza.qmd
+    - content/sayisal-imza-quiz.qmd
+    - content/kuantum.qmd
+    - content/kuantum-quiz.qmd
+#    - ozet.qmd
+    - kaynaklar.qmd
 
-bibliography: references.bib
+bibliography: kaynaklar.bib
 
 format:
   html:

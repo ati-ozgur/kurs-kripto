@@ -10,7 +10,7 @@
 
 ## Simetrik Şifreleme Diyagram
 
-{{< include diagrams/symmetric-encryption-tr.mermaid >}}
+{{< include diagrams/simetrik-sifreleme.mermaid >}}
 
 
 
@@ -34,7 +34,7 @@ burada
 
 {{< include Vernam.qmd >}}
 
-{{< include key-security-tr.qmd >}}
+{{< include anahtar-guvenligi.qmd >}}
 
 
 

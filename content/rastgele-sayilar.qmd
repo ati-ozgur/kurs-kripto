@@ -125,7 +125,7 @@ Kendi üretecinizi yazmanıza da tohum seçmenize de gerek yoktur.
 
 Python için **secrets** modülü bu amaçla tanımlanmıştır.
 
-{{< include tables/table-python-secrets-members.md >}}
+{{< include tables/tablo-python-secrets-uyeleri.md >}}
 
 ```python
 import secrets

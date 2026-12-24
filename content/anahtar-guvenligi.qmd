@@ -19,6 +19,6 @@ Böylece aynı anahtarla birden fazla mesaj şifrelendi.
 
 [XKCD Security 538](https://xkcd.com/538/)
 
-![](images/crypto-key-security.png)
+![](images/anahtar-guvenligi.png)
 
 

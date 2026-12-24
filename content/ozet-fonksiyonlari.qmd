@@ -52,7 +52,7 @@ Temel Özellikler
 
 
 
-{{< include tables/table-one-way-function-example-tr.md >}}
+{{< include tables/tablo-tek-yonlu-fonksiyon-ornekleri.md >}}
 
 **Tek Yönlü Fonksiyonların Uygulamaları**
 
@@ -67,7 +67,7 @@ Temel Özellikler
 
 
 
-{{< include diagrams/hash-functions1.mermaid >}}
+{{< include diagrams/ozet-fonksiyonu.mermaid >}}
 
 
 ### Doğum günü paradoksu
@@ -77,9 +77,9 @@ https://statistics-fundamentals.com/calculators/birthday-paradox/
 
 ### Özet fonksiyonu örnekleri
 
-{{< include tables/table-hash-functions.md >}}
+{{< include tables/tablo-ozet-fonksiyonlari.md >}}
 
-{{< include tables/table-hash-functions-sha.md >}}
+{{< include tables/tablo-ozet-fonksiyonlari-sha.md >}}
 
 
 
@@ -88,4 +88,4 @@ https://statistics-fundamentals.com/calculators/birthday-paradox/
 - [En yaygın parolalar (passwordrandom.com)](https://www.passwordrandom.com/most-popular-passwords)
 - [En yaygın parolalar listesi (Wikipedia)](https://en.wikipedia.org/wiki/List_of_the_most_common_passwords)
 
-{{< include hash-sunum-ozeti-tr.md >}}
+{{< include hash-sunum-ozeti.md >}}
