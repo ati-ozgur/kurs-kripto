@@ -1,22 +1,31 @@
 ## Vernam 
 
 - 1917 yılında önerilmiştir.
-- Tek kullanımlık şifre anahtarı (one-time pad)
-- İlk güvenli şifreleme algoritmasıdır.
-- Anahtar (key) mesaj uzunluğu kadar bir rastgele bit sayısıdır.
+- Tek kullanımlık ped (one-time pad) olarak da bilinir.
+  "Ped" adı, anahtarların kâğıt bloklara basılmasından gelir: her mesajda bir sayfa kullanılır ve atılır.
+- İlk güvenli şifreleme yöntemi olarak kabul edilir.
+- Anahtar (key), mesajla aynı uzunlukta rastgele bitlerden oluşur.
 
 
 
 ### Çalışması
 
 
-- $$ C=E(K,M) = K⊕M $$
-- $$ M=D(K,C) = K⊕C $$
+$$ C = E(K,M) = K \oplus M $$
+
+$$ M = D(K,C) = K \oplus C $$
+
+Aynı işlemin mesajı geri vermesinin nedeni şudur: $K \oplus K = 0$ ve $0 \oplus M = M$ olduğundan
+
+$$ K \oplus C = K \oplus (K \oplus M) = M $$
 
 ### XOR Doğruluk Tablosu
 
 
 {{< include tables/xor-dogruluk-tablosu.md >}}
+
+İki bit aynıysa sonuç 0, farklıysa 1 olur.
+XOR şöyle de düşünülebilir: anahtar biti 1 ise mesaj biti ters çevrilir, 0 ise aynı kalır.
 
 
 
@@ -29,6 +38,25 @@
 | anahtar:    | 1  0  1  1  0  0  0  |
 | şifrelenmiş: | 1  1  0  1  1  1  0  | 
 
+Burak aynı anahtarla şifreli metni XOR'layınca mesajı geri alır: $1101110 \oplus 1011000 = 0110110$.
+
+### Alıştırma: Elmas ne öğrenir? {#vernam-alistirma}
+
+Elmas yalnızca $C = 1101110$ değerini görüyor.
+
+1. Mesaj $0000000$ olsaydı hangi anahtar bu $C$ değerini üretirdi?
+2. Mesaj $1111111$ olsaydı hangi anahtar bu $C$ değerini üretirdi?
+3. Elmas, mesajın $0110110$ olduğunu anlayabilir mi?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $K = C \oplus 0000000 = 1101110$
+2. $K = C \oplus 1111111 = 0010001$
+3. Hayır.
+   Her olası mesaj için onu bu $C$ değerine götüren tam bir anahtar vardır ve bütün anahtarlar eşit olasılıklıdır.
+:::
+
 
 
 ### Python kod örneği
@@ -38,11 +66,23 @@
 ```
 
 
-### Vernam 1917 güçlü yönler
+Anahtar, `secrets` modülüyle üretilir.
+`random` modülü tahmin edilebilir olduğu için bu işe uygun değildir.
+`vernam_xor` fonksiyonu hem şifreler hem çözer, ayrı bir çözme fonksiyonu gerekmez.
 
-- çok hızlı şifreleme/deşifreleme
-- ama yazı kadar uzun anahtar ihtiyacı çok problemli.
-- Bir de adı üstünde, bu anahtarın sadece 1 kere kullanılması durumunda güvenli.
+
+### Vernam güçlü ve zayıf yönler
+
+- **Güçlü yön:** Şifreleme ve çözme tek bir XOR işlemidir, çok hızlıdır.
+- **Zayıf yön:** Anahtar mesaj kadar uzundur.
+  1 GB veri için 1 GB rastgele anahtar üretilmeli, saklanmalı ve karşı tarafa güvenle ulaştırılmalıdır.
+- **Kritik kural:** Anahtar, adı üstünde, yalnızca bir kez kullanılır.
+
+Aynı $K$ iki mesajda kullanılırsa anahtar denklemden düşer:
+
+$$ C_1 \oplus C_2 = (M_1 \oplus K) \oplus (M_2 \oplus K) = M_1 \oplus M_2 $$
+
+Elmas elindeki $M_1 \oplus M_2$ değerinden, dilin yapısından yararlanarak iki mesajı da çözebilir.
 
 
 ### Teorik güvence
@@ -51,4 +91,9 @@
     - Anahtar en az mesaj kadar uzundur: $|K| \geq |M|$.
     - Anahtar tam rastgeledir.
     - Anahtar yalnızca bir kez kullanılır.
+
+**Mükemmel gizlilik**, şifreli metnin mesaj hakkında hiçbir bilgi vermemesi demektir.
+Elmas'ın mesaj hakkında önceden bildikleri, şifreli metni gördükten sonra da aynı kalır.
+Bu, işlem gücü sınırsız bir saldırgan için bile geçerlidir.
+Şartlardan biri bozulursa kanıt da geçerliliğini yitirir.
 

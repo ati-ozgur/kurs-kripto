@@ -11,7 +11,8 @@ Bu giriş içeriği  [Dan Boneh, Stanford University Online Cryptography Course]
 
 Kriptografi nedir, nerede kullanılır ve bugüne nasıl geldi?
 
-Bu derste üç soruya cevap arayacağız: 
+Bu derste üç soruya cevap arayacağız:
+
 1. Kriptografiyi bugün nerelerde kullanıyoruz?
 2. Kriptografi tam olarak neyi çözmeye çalışır?
 3. Tarih boyunca şifreler nasıl kırıldı? 
@@ -112,9 +113,9 @@ Saldırgan yalnızca dinlemekle kalmayıp mesajları değiştirebilir, silebilir
 - **Sayısal (dijital) imza:** Kimin imzaladığı ve belgenin değişmediği doğrulanır: e-imza, yazılım güncellemeleri.
 - **Anonim iletişim:** Mix-net’ler ve Tor: kiminle konuştuğunuz gizli kalır.
 - **Anonim dijital para:** Kimliği açıklamadan harcamak, ama çifte harcamayı önlemek. Bitcoin yalnızca takma adlıdır; Zcash daha ileri gider.
-- **Protokoller:** Gizli açık artırma: yalnızca kazanan ve fiyat öğrenilir.
+- **Protokoller:** Seçim: sonuç doğru, oylar gizli. Gizli açık artırma: yalnızca kazanan ve fiyat öğrenilir.
 
-> **Konuşmacı notu:** Kriptografi sadece mesajları şifrelemekten ibaret değildir. 
+> **Not:** Kriptografi sadece mesajları şifrelemekten ibaret değildir. 
 Dijital para örneğinde iki zıt hedef vardır: harcayanın kimliği gizli kalmalı, ama aynı parayı iki kez harcamaya kalkan biri yakalanmalıdır. 
 Bitcoin’de tüm işlemler herkese açık olduğundan sistem anonim değil, takma adlıdır.
  Gizli açık artırmada, örneğin ikinci fiyat açık artırmasında, sadece kazanan ve ödeyeceği fiyat ortaya çıkar; diğer teklifler gizli kalır.
@@ -129,7 +130,7 @@ Bitcoin’de tüm işlemler herkese açık olduğundan sistem anonim değil, tak
 - **Teorem:** Güvenilir bir aracıyla yapılabilen her hesaplama, aracı olmadan da yapılabilir.
 - **Gerçek hayatta:** Danimarka’daki şeker pancarı açık artırması (2008) bu yöntemle yapıldı.
 
-> **Konuşmacı notu:** Dört kişinin her biri gizli bir girdiye sahip ve hepsi birlikte bir f fonksiyonunu hesaplamak istiyor: ortalama maaş, bir seçimin sonucu ya da bir açık artırmanın kazananı gibi. 
+> **Not:** Dört kişinin her biri gizli bir girdiye sahip ve hepsi birlikte bir f fonksiyonunu hesaplamak istiyor: ortalama maaş, bir seçimin sonucu ya da bir açık artırmanın kazananı gibi. 
 Akla gelen ilk çözüm herkesin girdisini güvendiği bir aracıya vermesidir. 
 Kriptografinin şaşırtıcı sonuçlarından biri, aracıya hiç gerek olmadan da aynı sonucun elde edilebileceğidir: taraflar birbiriyle mesajlaşarak f’yi hesaplar, ama kimse diğerlerinin girdisini öğrenmez.
 
@@ -183,7 +184,7 @@ Yerine koyma şifresinde anahtar, her harfin hangi harfle değiştirileceğini g
 Sezar şifresi bunun özel bir hâlidir: alfabe sabit bir miktar kaydırılır, yani ortada gizli bir anahtar yoktur. 
 Örnekte 29 harfli Türk alfabesinde 3 kaydırma kullandık. Öğrencilere sorun: 
 Türkçe için kaç farklı anahtar var? Cevap 29!, yaklaşık 2 üzeri 103. 
-Bu sayı kaba kuvvetle denenemeyecek kadar büyüktür, ama birizdan göreceğimiz gibi şifre çok kolay kırılır. Büyük anahtar uzayı gerekli ama yeterli değildir.
+Bu sayı kaba kuvvetle denenemeyecek kadar büyüktür, ama birazdan göreceğimiz gibi şifre çok kolay kırılır. Büyük anahtar uzayı gerekli ama yeterli değildir.
 
 
 
@@ -223,6 +224,13 @@ public class Sezar {
 k anahtarının 0 ile 25 arasında olduğu varsayılıyor. 
 Deşifreleme ayrı bir algoritma değil: k kadar geri kaydırmak, 26 − k kadar ileri kaydırmakla aynı sonucu verir. 
 
+#### Alıştırma: kodu geliştirin {#giris-alistirma-sezar}
+
+1. Kodu 29 harfli Türk alfabesiyle çalışacak şekilde değiştirin.
+   `KRİPTOGRAFİ GÜZELDİR` metni 3 kaydırmayla `NTLŞVRITÇHL IZCĞOGLT` olmalıdır.
+2. Anahtarı bilmeden 26 olasılığın hepsini deneyen bir kaba kuvvet fonksiyonu yazın.
+   `Nulswrjudil jxchoglu` metnini bu fonksiyonla çözün.
+
 
 
 ### Frekans analiziyle kırmak
@@ -249,6 +257,12 @@ Deşifreleme ayrı bir algoritma değil: k kadar geri kaydırmak, 26 − k kadar
 **Not:** Yerine koyma şifresi harflerin frekansını korur: açık metinde en sık geçen harf, şifreli metinde de en sık geçen harfe dönüşür. 
 Türkçede A yaklaşık yüzde 11,6 ile açık ara öndedir; ardından E ve noktalı İ gelir. 
 Sadece harfler değil, ikili ve üçlü gruplar da ipucu verir: Türkçede çoğul eki olan -lar ve -ler çok sık görülür. 
+
+#### Alıştırma: arkadaşınızın şifresini kırın {#giris-alistirma-frekans}
+
+Birkaç cümlelik Türkçe bir metni kendi seçtiğiniz bir yerine koyma tablosuyla şifreleyin ve bir arkadaşınıza verin.
+Arkadaşınız, tabloyu bilmeden metni frekans analiziyle çözmeye çalışsın.
+Metin ne kadar uzunsa harf sıklıkları tabloya o kadar yaklaşır ve iş kolaylaşır.
 
 
 
@@ -284,12 +298,13 @@ Orijinal derste İngilizce için aynı fikir “en sık harf eksi E” olarak an
 - **1932:** Polonyalı matematikçi Marian Rejewski Enigma’yı matematiksel olarak çözer.
 - **1940’lar:** Bletchley Park’ta Alan Turing ve ekibi “Bombe” makineleriyle mesajları düzenli olarak çözer.
 
-**Notu:** Rotor makineleri, yerine koyma tablosunu her harften sonra değiştirerek frekans analizini zorlaştırmaya çalıştı. 
+**Not:** Rotor makineleri, yerine koyma tablosunu her harften sonra değiştirerek frekans analizini zorlaştırmaya çalıştı. 
 Tek rotorlu Hebern makinesi, rotor 26 harf sonra başa döndüğü için hâlâ frekans analizine açıktı. 
 Enigma birden çok rotor ve tıkaç panosu kullanarak anahtar sayısını yaklaşık 2 üzeri 67’ye çıkardı (5 rotordan seçilen 3 rotor ve 10 kablolu tıkaç panosu). 
 Bu kadar anahtarı o dönemde tek tek denemek mümkün değildi. 
 Enigma’yı kıran, anahtar sayısının azlığı değil, yapısal zayıflıklar ve kullanım hatalarıydı: örneğin hiçbir harf kendisine şifrelenmiyordu. 
 Rejewski’nin çalışmaları ve Bletchley Park’taki Bombe makineleri bu zayıflıklardan yararlanarak denenecek olasılıkları azalttı.
+Ders aynı: büyük anahtar uzayı gerekli ama yeterli değildir.
 
 ### Modern dönem: standart şifreler
 

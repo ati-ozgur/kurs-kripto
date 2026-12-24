@@ -7,12 +7,17 @@
 Sovyet istihbaratı yazışmalarında OTP (one time pad, tek kullanımlık ped) kullanıyordu.
 Ama rastgele anahtar üretmek yavaştı ve savaş koşullarında binlerce ped sayfası birden fazla kez basıldı.
 Böylece aynı anahtarla birden fazla mesaj şifrelendi.
-1943 yılında ABD Silahlı Kuvvetleri Özel Şifre Servisi (daha sonra NSA) tarafından yürütülen bir proje ile Sovyetler Birliği'nin dış istihbarat servislerinin kurduğu şifreli telgraf iletişiminde birçok mesaj çözülmüştür.
+1943 yılında ABD Ordusu'nun Sinyal İstihbarat Servisi (Signal Intelligence Service, NSA'nın öncülü) bir proje başlattı ve Sovyet dış istihbarat servislerinin şifreli telgraflarından birçoğunu çözdü.
 
 
 - ABD devlet kurumlarına, ordusuna ve Manhattan Projesi'ne (atom bombası geliştirme programı) sızmış yüzlerce Sovyet ajanının kimliği tespit edildi.
 
-- Julius ve Ethel Rosenberg (ABD atom sırlarını Sovyetlere satan çift) ile "Beş Cambridge Ajanı" olarak bilinen ünlü İngiliz casus ağı bu mesajlar sayesinde ortaya çıkarıldı.
+- Atom sırlarının Sovyetlere aktarılmasında rol alan Julius Rosenberg'in casusluğu bu mesajlarla doğrulandı.
+- İngiliz diplomat Donald Maclean'ın kimliği 1951'de bu mesajlar sayesinde belirlendi.
+  Böylece "Beş Cambridge Ajanı" olarak bilinen casus ağı çözülmeye başladı.
+
+Yöntem doğruydu, hata uygulamadaydı.
+Matematiksel güvence, ancak anahtar kuralları eksiksiz uygulandığında geçerlidir.
 
 
 ### XKCD Anahtar güvenliği
@@ -20,5 +25,9 @@ Böylece aynı anahtarla birden fazla mesaj şifrelendi.
 [XKCD Security 538](https://xkcd.com/538/)
 
 ![](images/anahtar-guvenligi.png)
+
+Karikatürde saldırgan şifreyi kırmakla uğraşmaz, parolayı bilen kişiyi tehdit eder.
+Güçlü bir şifre, anahtarı tutan insanı korumaz.
+Anahtarın nasıl üretildiği, nerede saklandığı ve kimde olduğu da güvenliğin parçasıdır.
 
 

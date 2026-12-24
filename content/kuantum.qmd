@@ -342,7 +342,7 @@ Tarayıcılarda bunun adı `X25519MLKEM768`'dir.
 ### Bu korku boşuna değil {#kuantum-kirilan-adaylar}
 
 - **SIKE (2022):** NIST sürecinin dördüncü turuna kalmış bir adaydı.
-  Kuantum bilgisayar gerekmeden, tek bir işlemci çekirdeğiyle yaklaşık bir saatte kırıldı.
+  Kuantum bilgisayar gerekmeden, tek bir işlemci çekirdeğiyle önce yaklaşık bir saatte, sonra on dakikada kırıldı.
 - **HAWK (2026):** İmza yarışmasının üçüncü turundaydı.
   Anthropic araştırmacıları, bir yapay zekâ modelinin yardımıyla yapısında gözden kaçmış bir simetri buldu.
   Küçük sürümü uygulamada kırıldı ve ekibi HAWK'u yarışmadan çekti.

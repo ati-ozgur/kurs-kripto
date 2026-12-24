@@ -8,24 +8,39 @@
 - M (Message, mesaj)
 - C (Cipher, şifrelenmiş)
 
+Bu sembollerle bir şifre iki fonksiyon olarak yazılır: $E(K, M) = C$ ve $D(K, C) = M$.
+Bazı kaynaklarda açık metin için $M$ yerine $P$ (plaintext) kullanılır.
+
 ## Simetrik Şifreleme Diyagram
 
 {{< include diagrams/simetrik-sifreleme.mermaid >}}
+
+"Simetrik" adı, iki tarafın da **aynı** anahtarı kullanmasından gelir.
+Şifreli metin $C$ güvensiz bir kanaldan gönderilebilir: Elmas $C$'yi görse bile $K$ olmadan mesajı okuyamamalıdır.
+
+Geriye önemli bir soru kalır: $K$, Ayşe ile Burak'a nasıl güvenle ulaşacak?
+Anahtar da aynı kanaldan açık olarak gönderilirse Elmas onu da görür.
+Buna **anahtar dağıtım problemi** denir ve asimetrik şifreleme bölümünde çözülür.
 
 
 
 ## Simetrik Şifreler Tanım
 
-**Tanım**: $K,M,C$ üzerinde tanımlanan  algoritmalar çiftidir.
+**Tanım**: Simetrik şifre, $K$ (anahtar), $M$ (mesaj) ve $C$ (şifreli metin) kümeleri üzerinde tanımlanan iki algoritmadan oluşur.
 
-$$ E: K * M -> C $$
+$$ E: K \times M \to C $$
 
-$$ D: K * C -> M $$
+$$ D: K \times C \to M $$
 
 burada
 
-- E genellikle rastgeleleştirilmiştir.
-- D her zaman deterministiktir (tutarlıdır).
+- E genellikle rastgeleleştirilmiştir: aynı mesaj aynı anahtarla iki kez şifrelendiğinde farklı şifreli metinler çıkabilir.
+- D her zaman deterministiktir: aynı girdiler her seferinde aynı mesajı verir.
+
+**Tutarlılık koşulu:** Doğru anahtarla çözülen her mesaj başlangıçtaki mesajı vermelidir.
+Her $K$ ve $M$ için:
+
+$$ D(K, E(K, M)) = M $$
 
 
 
@@ -35,6 +50,15 @@ burada
 {{< include Vernam.qmd >}}
 
 {{< include anahtar-guvenligi.qmd >}}
+
+## Bölüm özeti {#simetrik-bolum-ozeti}
+
+- **Simetrik şifre:** Şifreleme ve çözme aynı anahtarı kullanır, bu yüzden anahtarın iki tarafa güvenle ulaştırılması gerekir.
+- **Vernam şifresi:** Tek bir işlemden oluşur: $C = K \oplus M$ ve $M = K \oplus C$.
+- **Mükemmel gizlilik:** Anahtar en az mesaj kadar uzun, tam rastgele ve tek kullanımlık olmalıdır.
+- **Venona:** Bu şartlardan biri bozulunca matematiksel güvence ortadan kalkar.
+
+Sonraki bölümde, Vernam'ın uzun anahtar sorununu kısa bir anahtarla çözmeye çalışan akış şifrelerini göreceğiz.
 
 
 
