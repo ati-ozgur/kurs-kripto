@@ -23,10 +23,14 @@ book:
     - content/akis-sifreleri-quiz-tr.qmd
     - content/blok-sifreler-tr.qmd
     - content/blok-sifreler-quiz-tr.qmd
+    - content/calisma-kipleri-tr.qmd
+    - content/calisma-kipleri-quiz-tr.qmd
     - content/hash-functions-tr.qmd
     - content/hash-functions-quiz-tr.qmd
     - content/message-authentication-codes-tr.qmd
     - content/message-authentication-codes-quiz-tr.qmd
+    - content/aead-tr.qmd
+    - content/aead-quiz-tr.qmd
     - content/asimetrik-sifreleme-tr.qmd
     - content/asimetrik-sifreleme-quiz-tr.qmd
     - content/sayisal-imza-tr.qmd

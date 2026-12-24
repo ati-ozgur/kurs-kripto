@@ -1,3 +1,4 @@
 cryptography
+pillow          # yalnızca kip_ecb_desen.py
 kyber-py        # yalnızca pqc_demo.py
 dilithium-py    # yalnızca pqc_demo.py

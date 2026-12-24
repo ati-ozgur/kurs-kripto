@@ -112,6 +112,7 @@ Hem gizlilik hem bütünlük gerekiyorsa işlemlerin sırası önemlidir.
 | Encrypt-then-MAC (dış hata kodu) | Önce şifrele, sonra şifreli metnin MAC'ini hesapla | Önerilen sıra. Hatalı paket, şifre çözülmeden reddedilir. |
 
 Günümüzde bu iki işi tek yapıda birleştiren kimlik doğrulamalı şifreleme (AEAD) algoritmaları tercih edilir, örneğin AES-GCM.
+Bir sonraki bölümün konusu budur.
 
 ### Sık yapılan uygulama hataları
 

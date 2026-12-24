@@ -1,0 +1,192 @@
+# Kimlik Doğrulamalı Şifreleme (AEAD)
+
+Şifreleme kipleri gizlilik, MAC ise bütünlük sağlıyordu.
+Bu bölümde ikisini tek bir araçta birleştireceğiz.
+Bugün TLS'ten mesajlaşma uygulamalarına kadar veriyi koruyan araç budur.
+
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- Şifreleme ile MAC'in neden birlikte gerektiğini açıklamak.
+- Encrypt-then-MAC yapısını ve neden önerildiğini anlatmak.
+- AES-GCM'in, CTR kipi ile bir doğrulama etiketinden nasıl oluştuğunu bilmek.
+- Nonce tekrarının GCM'de neden felaket olduğunu açıklamak.
+- Yeni bir uygulama için uygun AEAD'i seçmek.
+
+## Neden ikisi birlikte? {#aead-neden}
+
+| Yöntem | Gizlilik | Bütünlük | Ne olabilir? |
+|---|---|---|---|
+| Yalnızca CTR | Var | Yok | Elmas 100 TL'yi 900 TL yapar |
+| Yalnızca CBC | Var | Yok | Dolgu kâhini mesajı okur |
+| Yalnızca HMAC | Yok | Var | Elmas mesajı okur, ama değiştiremez |
+| İkisi birlikte | Var | Var | Doğru birleştirilirse ikisi de korunur |
+
+İkinci satır özellikle öğreticidir.
+Orada bütünlük eksikliği yalnızca mesajın değiştirilmesine değil, **okunmasına** da yol açar.
+Yani gizlilik bile, bütünlük olmadan tam sağlanamaz.
+
+## Elle birleştirmek: Encrypt-then-MAC {#aead-etm}
+
+MAC bölümünde üç birleştirme sırasını karşılaştırmıştık.
+Önerilen sıra **Encrypt-then-MAC** idi:
+
+$$C = \text{Şifrele}(K_1, N, M) \qquad\qquad T = \text{MAC}(K_2, A, N, C)$$
+
+Burak önce etiketi denetler.
+Etiket uymuyorsa şifreyi **hiç çözmez**, bu yüzden dolgu kâhini gibi saldırılar başlayamaz.
+
+```{.python code-line-numbers="true"}
+{{< include src/aead_etm.py >}}
+```
+
+Çıktı:
+
+```text
+Burak'a 100 TL gonder
+Burak'a 900 TL gonder
+Reddedildi: etiket uymuyor
+```
+
+İkinci satır, etiket denetlenmeseydi Burak'ın ne göreceğini gösteriyor.
+
+Kod kısa, ama hata yapılabilecek çok yer var:
+
+- Şifreleme ve MAC için aynı anahtarı kullanmak.
+- Nonce'u ya da ek veriyi etikete katmayı unutmak.
+- Ek verinin uzunluğunu katmamak: `ab` + `c` ile `a` + `bc` aynı etiketi verirdi.
+- Etiketi `==` ile karşılaştırmak: süre farkı bilgi sızdırabilir.
+- Etiketi denetlemeden şifreyi çözmek.
+
+Bu yüzden iki parçayı kendimiz birleştirmek yerine hazır bir AEAD kullanırız.
+
+## AEAD nedir? {#aead-tanim}
+
+**Kimlik doğrulamalı şifreleme** (*Authenticated Encryption with Associated Data*, **AEAD**), şifrelemeyi ve doğrulamayı tek anahtarla tek bir işlemde yapar:
+
+$$(C, T) = \text{Şifrele}(K, N, M, A)$$
+
+- $K$ anahtar, $N$ nonce, $M$ mesajdır.
+- $A$ **ek veridir**: şifrelenmez, ama değiştirilirse fark edilir.
+  Örneğin bir ağ paketinin adresi yönlendiricilerin okuyabilmesi için açık kalmalı, ama değiştirilememelidir.
+- $T$ **etikettir**, şifreli metni ve ek veriyi doğrular.
+
+Şifre çözme ya mesajı verir ya da **hata** döndürür.
+Etiket uymuyorsa çözülen metin hiçbir zaman kullanılmaz.
+
+## AES-GCM {#aead-gcm}
+
+### Nasıl çalışır?
+
+**GCM** (*Galois/Counter Mode*), CTR kipini hızlı bir doğrulama fonksiyonuyla birleştirir:
+
+{{< include diagrams/aead-gcm.mermaid >}}
+
+1. **Şifreleme:** Mesaj, CTR kipiyle şifrelenir.
+2. **Doğrulama:** Ek veri ve şifreli metin, **GHASH** adlı bir fonksiyonla özetlenir.
+   GHASH, AES'in MixColumns adımındaki aritmetiğin 128 bitlik benzerini, yani $GF(2^{128})$ içinde çarpmayı kullanır.
+3. **Maskeleme:** Sonuç, AES'ten gelen tek kullanımlık bir değerle XOR'lanır ve 16 baytlık etiket çıkar.
+
+GHASH paralel hesaplanabildiği ve işlemcilerde özel komutları olduğu için GCM çok hızlıdır.
+
+### Python ile AES-GCM
+
+```{.python code-line-numbers="true"}
+{{< include src/aead_aes_gcm_demo.py >}}
+```
+
+Çıktı:
+
+```text
+22 38
+Burak'a 100 TL gönder
+sifreli metin degisti -> red
+ek veri degisti -> red
+b'kapi kodu: 7315'
+```
+
+- Şifreli metindeki ve ek verideki değişikliklerin ikisi de yakalandı.
+- Son satırda ise nonce iki kez kullanıldı.
+  İkinci mesajı bilen Elmas, birincisini anahtarsız okudu.
+
+### GCM'in altın kuralı: nonce tekrarlanmaz {#aead-nonce}
+
+GCM'de nonce tekrarının bedeli CTR'dekinden de ağırdır:
+
+- **Gizlilik kaybolur:** İki mesajın XOR'u ortaya çıkar.
+- **Bütünlük de kaybolur:** Elmas doğrulama anahtarını hesaplayabilir ve **sahte mesajlar** için geçerli etiket üretebilir.
+
+2016'da yapılan bir internet taramasında, nonce'u tekrarlayan 184 HTTPS sunucusu bulundu.
+Aralarında finans kurumları da vardı.
+
+Pratik kurallar:
+
+- Nonce 96 bit (12 bayt) olmalıdır.
+- Mümkünse sayaç kullanılır ve sayacın yeniden başlatmalarda sıfırlanmadığından emin olunur.
+- Rastgele nonce kullanılıyorsa aynı anahtarla en fazla $2^{32}$ mesaj şifrelenir, sonra anahtar değiştirilir.
+- Tek bir mesaj yaklaşık 64 GiB'ı geçemez, yoksa sayaç başa döner.
+
+## Hangi AEAD? {#aead-secim}
+
+| Algoritma | Özelliği | Nerede? |
+|---|---|---|
+| **AES-GCM** | AES komutları olan işlemcilerde çok hızlı | TLS 1.3, IPsec, bulut |
+| **ChaCha20-Poly1305** | Özel donanım olmadan hızlı | TLS 1.3, WireGuard, telefonlar |
+| **AES-CCM** | Yalnızca AES ile yapılır, sıralı çalışır | Wi-Fi (WPA2), Bluetooth LE |
+| **AES-GCM-SIV** | Nonce tekrarına dayanıklı | Nonce'un garanti edilemediği sistemler |
+| **Ascon-AEAD128** | Çok az kaynak ister | Algılayıcılar, küçük cihazlar (NIST, 2025) |
+
+AES-GCM-SIV'de nonce tekrarlanırsa Elmas yalnızca **aynı mesajın** yeniden gönderildiğini anlar.
+
+Akış şifreleri bölümünde gördüğümüz ChaCha20-Poly1305 de aynı fikri kullanır: ChaCha20 şifreler, Poly1305 etiketi üretir.
+Programda kullanımı AES-GCM ile neredeyse aynıdır.
+
+TLS 1.3 bu dersi baştan uyguladı: yalnızca AEAD algoritmalarına izin verir, CBC kipi tamamen kaldırıldı.
+
+## AEAD neleri çözmez? {#aead-sinirlar}
+
+- **Yeniden oynatma:** Elmas geçerli bir mesajı kaydedip tekrar gönderebilir.
+  Mesaj sırası ayrıca denetlenmelidir.
+- **Uzunluk:** Şifreli metin, mesajın uzunluğunu ele verir.
+- **İnkâr edilemezlik:** Anahtarı iki taraf da bilir, bunun için sayısal imza gerekir.
+
+### Alıştırma: hatayı bulun {#aead-alistirma}
+
+Aşağıdaki tasarımların her birinde ne yanlış?
+
+1. Bir uygulama, her mesajı AES-GCM ile şifreliyor ve nonce olarak hep `000000000000` kullanıyor.
+2. Bir site, oturum çerezini AES-CBC ile şifreliyor ve dolgu bozuksa farklı bir hata mesajı gösteriyor.
+3. Bir geliştirici, kimlik numaralarını AES-ECB ile şifreleyip veritabanına yazıyor.
+4. Bir uygulama, banka talimatlarını AES-CTR ile ve her seferinde yeni bir nonce ile gönderiyor.
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. Nonce tekrarlanıyor.
+   Mesajların XOR'u ve doğrulama anahtarı ele geçirilebilir.
+2. Dolgu kâhini saldırısına açık.
+   Çerezin tamamı okunabilir.
+3. Aynı numara hep aynı şifreli metni verir.
+   Elmas farklı tablolardaki kayıtların aynı kişiye ait olduğunu görebilir.
+4. Gizlilik var, bütünlük yok.
+   Elmas talimattaki tutarı bit çevirerek değiştirebilir.
+
+Dördünün de çözümü aynıdır: benzersiz nonce ile bir AEAD kullanmak.
+:::
+
+## Bölüm özeti {#aead-bolum-ozeti}
+
+- **İkisi birlikte:** Bütünlük olmadan gizlilik de tam sağlanamaz.
+- **Encrypt-then-MAC:** Önce şifrelenir, sonra şifreli metnin etiketi alınır, Burak önce etiketi denetler.
+- **AEAD:** Şifrelemeyi ve doğrulamayı tek bir işlemde yapar, açık giden ek veriyi de korur.
+- **AES-GCM:** CTR kipi ile GHASH'e dayanan bir etiketi birleştirir.
+- **Nonce:** GCM'de tekrarlanırsa hem gizlilik hem bütünlük kaybolur.
+- **Seçim:** Yeni sistemlerde AES-GCM veya ChaCha20-Poly1305 kullanılır.
+
+## İleri okuma {#aead-ileri-okuma}
+
+- J. Katz, Y. Lindell, *Introduction to Modern Cryptography*
+- [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final): GCM
+- [RFC 5116](https://www.rfc-editor.org/rfc/rfc5116) (AEAD arayüzü) ve [RFC 8452](https://www.rfc-editor.org/rfc/rfc8452) (AES-GCM-SIV)
+- H. Böck ve ark. (2016), [Nonce-Disrespecting Adversaries](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock)
+- [NIST SP 800-232](https://csrc.nist.gov/pubs/sp/800/232/final): Ascon
+- [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446): TLS 1.3

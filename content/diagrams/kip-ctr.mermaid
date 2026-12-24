@@ -1,0 +1,12 @@
+
+```{mermaid}
+flowchart TB
+    N1["Nonce + sayaç 0"] --> E1["AES (K)"]
+    E1 --> X1(("XOR"))
+    M1["Açık blok M1"] --> X1
+    X1 --> C1["Şifreli blok C1"]
+    N2["Nonce + sayaç 1"] --> E2["AES (K)"]
+    E2 --> X2(("XOR"))
+    M2["Açık blok M2"] --> X2
+    X2 --> C2["Şifreli blok C2"]
+```

@@ -1,0 +1,104 @@
+# Quiz: Çalışma Kipleri {#kip-quiz .unnumbered}
+
+**Soru 1**
+
+Çalışma kipi neyi belirler?
+
+A) AES'in tur sayısını
+B) Anahtarın nasıl paylaşılacağını
+C) S kutusunun içeriğini
+D) Blok şifrenin uzun mesajlara nasıl uygulanacağını
+
+**Soru 2**
+
+ECB kipinin temel sorunu nedir?
+
+A) Aynı açık bloklar aynı şifreli blokları verir
+B) Şifreleme paralel yapılamaz
+C) Yalnızca DES ile çalışır
+D) Şifreli metin çözülemez
+
+**Soru 3**
+
+CBC kipinde IV nasıl olmalıdır?
+
+A) Gizli ve sabit
+B) Anahtarla aynı
+C) Rastgele ve önceden tahmin edilemez
+D) Her zaman sıfır
+
+**Soru 4**
+
+PKCS#7 ile 11 baytlık bir mesaja, 16 baytlık bloğu doldurmak için hangi dolgu eklenir?
+
+A) 5 tane `00`
+B) 5 tane `05`
+C) 11 tane `0b`
+D) 5 tane `01`
+
+**Soru 5**
+
+Dolgu kâhini saldırısında Elmas'ın yararlandığı bilgi nedir?
+
+A) Sunucunun dolgunun doğru olup olmadığını belli etmesi
+B) AES anahtarının kısa olması
+C) IV'nin açık gönderilmesi
+D) Şifreli metnin uzunluğu
+
+**Soru 6**
+
+CTR kipi için hangisi doğrudur?
+
+A) Mesaj AES'in girdisidir
+B) Dolgu zorunludur
+C) Bloklar yalnızca sırayla şifrelenebilir
+D) AES ile üretilen bir anahtar akışı mesajla XOR'lanır
+
+**Soru 7**
+
+CBC kipinde Elmas, $C_1$ bloğunda tek bir biti çevirirse ne olur?
+
+A) Yalnızca $M_1$ içinde bir bit çevrilir
+B) $M_1$ anlamsızlaşır, $M_2$ içinde aynı konumdaki bit çevrilir
+C) Bütün mesaj anlamsızlaşır
+D) Şifre çözme her zaman hata verir
+
+**Soru 8**
+
+CTR kipinde $M_i = 1100$ ve $E(K, N \,\|\, i) = 0110$ ise $C_i$ nedir?
+
+A) 0100
+B) 1110
+C) 1010
+D) 0011
+
+**Soru 9**
+
+Hangi kipte bloklar paralel olarak **şifrelenemez**?
+
+A) CBC
+B) ECB
+C) CTR
+D) Hiçbirinde paralel şifreleme yapılamaz
+
+**Soru 10**
+
+CBC ve CTR kiplerinin ortak eksiği nedir?
+
+A) Aynı blokların aynı çıktıyı vermesi
+B) Şifreli metindeki değişikliklerin fark edilmemesi
+C) İkisinin de dolgu gerektirmesi
+D) Yalnızca kısa mesajlarda çalışmaları
+
+## Quiz Cevaplar {#kip-quiz-cevaplar .unnumbered}
+
+1. D: AES tek başına yalnızca 16 baytlık bir bloğu şifreler.
+2. A: Bu yüzden şifreli resimde bile desenler görünür.
+3. C: IV gizli değildir, ama tahmin edilebilirse saldırıya açık olur.
+4. B: $16 - 11 = 5$ bayt eksiktir, her birinin değeri de 5 olur.
+5. A: Bu tek bitlik bilgi, bütün mesajı bayt bayt çözmeye yeter.
+6. D: Bu yüzden dolgu gerekmez ve bloklar paralel işlenebilir.
+7. B: $M_1$ için AES çözmesi bambaşka bir sonuç verir, $C_1$ ayrıca $M_2$ ile XOR'landığı için oradaki bit çevrilir.
+8. C: $1100 \oplus 0110 = 1010$.
+9. A: Her blok, bir önceki şifreli bloğu bekler.
+10. B: Bütünlük için bir MAC veya AEAD gerekir.

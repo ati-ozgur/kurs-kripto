@@ -90,7 +90,7 @@ WEP ve DVD’lerdeki CSS ise uzmanlarca incelenmemiş, kendi tasarımı şemalar
 ## Kriptografi nedir?
 
 
-### 6. Kriptografinin çekirdeği
+### Kriptografinin çekirdeği
 
 {{< include diagrams/giris-cekirdek.mermaid >}}
 
@@ -135,7 +135,7 @@ Kriptografinin şaşırtıcı sonuçlarından biri, aracıya hiç gerek olmadan 
 
 
 
-### 9. Titiz bir bilim: üç adım
+### Titiz bir bilim: üç adım
 
 1. **Tehdit modelini tanımla:** Saldırgan neler yapabilir, neyi başarırsa sistemi kırmış sayılır?
 2. **Bir yapı öner:** Şifreleme, imza veya protokol için somut bir tasarım.
@@ -252,7 +252,7 @@ Sadece harfler değil, ikili ve üçlü gruplar da ipucu verir: Türkçede çoğ
 
 
 
-### 13. Vigenère şifresi (16. yüzyıl)
+### Vigenère şifresi (16. yüzyıl)
 
 ```
 Anahtar        ŞİFREŞİFREŞİFREŞİ

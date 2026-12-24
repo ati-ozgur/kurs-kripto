@@ -1,0 +1,9 @@
+
+```{mermaid}
+flowchart TB
+    M["Açık metin"] --> CTR["AES-CTR (K, nonce)"]
+    CTR --> C["Şifreli metin"]
+    A["Ek veri (açık gider)"] --> G["GHASH ve maske<br/>(K, nonce)"]
+    C --> G
+    G --> T["Etiket (16 bayt)"]
+```

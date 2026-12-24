@@ -305,6 +305,7 @@ Bu yapıya İngilizce baş harfleriyle **ARX** denir.
 
 ChaCha20 da tek başına bütünlük sağlamaz.
 Pratikte **Poly1305** adlı MAC ile birlikte, tek bir AEAD yapısı olarak kullanılır (RFC 8439).
+AEAD kavramını, MAC konusundan sonra kendi bölümünde ayrıntılı göreceğiz.
 
 ```{.python code-line-numbers="true"}
 {{< include src/chacha20_poly1305_demo.py >}}

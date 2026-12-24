@@ -1,0 +1,278 @@
+# Çalışma Kipleri
+
+Önceki bölümde AES'in 16 baytlık tek bir bloğu nasıl şifrelediğini gördük.
+Bu bölümde, uzun mesajların doğru ve yanlış biçimde nasıl şifrelendiğini göreceğiz.
+
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- Çalışma kipinin ne olduğunu ve neden gerektiğini açıklamak.
+- ECB'nin neden kullanılmaması gerektiğini göstermek.
+- CBC ve CTR kiplerinin nasıl çalıştığını göstermek ve ikisini karşılaştırmak.
+- IV ve nonce için geçerli kuralları bilmek.
+- Bu kiplerin neden tek başına yetmediğini anlatmak.
+
+## Neden çalışma kipi gerekir?
+
+**Çalışma kipi** (*mode of operation*), blok şifrenin bir bloktan uzun mesajlara nasıl uygulanacağını belirleyen kuraldır.
+AES sağlam bir motor gibidir, kip ise o motorla kurulan araçtır.
+Motor ne kadar iyi olursa olsun, yanlış kurulmuş bir araç güvenli değildir.
+
+İyi bir yöntemden iki şey bekleriz:
+
+- **Gizlilik:** Elmas şifreli metinden, uzunluğu dışında hiçbir şey öğrenememelidir.
+  Aynı mesajın iki kez gönderildiğini bile anlayamamalıdır.
+- **Bütünlük:** Elmas şifreli metni değiştirirse Burak bunu fark etmelidir.
+
+Birazdan göreceğiz: ECB birinciyi bile sağlamaz, CBC ve CTR ise yalnızca birinciyi sağlar.
+
+## ECB: kullanılmaması gereken kip {#kip-ecb}
+
+**ECB** (*Electronic Codebook*, elektronik kod kitabı) akla ilk gelen yöntemdir: mesaj bloklara bölünür ve her blok ayrı ayrı şifrelenir.
+
+$$C_i = E(K, M_i)$$
+
+Sorun şudur: **aynı açık blok her zaman aynı şifreli bloğu verir.**
+
+### Maaş listesi
+
+Bir şirket, maaşları AES ile ECB kipinde şifreleyip saklıyor.
+
+```{.python code-line-numbers="true"}
+{{< include src/kip_ecb_maas.py >}}
+```
+
+Çıktı:
+
+```text
+Ayse   4ef6946b96d6b6d7819f27f33a4dcc8f
+Burak  037e52661dd7978e5b3417a6459c1a40
+Can    4ef6946b96d6b6d7819f27f33a4dcc8f
+Deniz  11f586280e0948d30c6ced1e7362b013
+```
+
+Elmas anahtarı bilmiyor ve maaşları okuyamıyor.
+Yine de Ayşe ile Can'ın **aynı maaşı aldığını** görüyor.
+Elmas, Can'ın maaşını öğrenirse Ayşe'ninkini de öğrenmiş olur.
+
+Üstelik veritabanına yazabiliyorsa Burak'ın satırına Ayşe'nin şifreli bloğunu kopyalayabilir.
+Blok geçerli olduğu için kimse bir hata görmez.
+
+### Şifreli resim
+
+Aynı sorun bir resimde çok daha çarpıcıdır.
+Aşağıda solda özgün resim, ortada ECB, sağda ise CTR kipiyle şifrelenmiş hâli var.
+
+![Aynı resim: açık, AES-ECB ve AES-CTR](images/ecb-desen.png)
+
+Ortadaki resimde her piksel AES ile şifrelenmiştir, ama kilit hâlâ görünüyor.
+Bu resmi `content/src/kip_ecb_desen.py` ile kendiniz de üretebilirsiniz.
+
+### Gerçek hayatta ECB
+
+- **Adobe (2013):** Yaklaşık 150 milyon hesabın parolası 3DES ile ECB kipinde şifrelenmişti ve sızdırıldı.
+  Aynı parolalar aynı şifreli metni verdi.
+  Açık olarak saklanan parola ipuçları da eklenince, anahtar bulunmadan birçok parola tahmin edildi.
+- **Zoom (2020):** Citizen Lab araştırmacıları, görüntü ve sesin AES-128 ile ECB kipinde şifrelendiğini buldu.
+  Şirket daha sonra, AEAD bölümünde göreceğimiz AES-256-GCM'e geçti.
+
+NIST'in Aralık 2026'da yayımladığı taslak (SP 800-38A Rev. 1), ECB'yi gizlilik sağlayan bir kip olarak **artık onaylamıyor**.
+ECB yalnızca başka standartların içinde, tek blokluk bir yapı taşı olarak kalıyor.
+
+## Rastgelelik neden şart? {#kip-rastgelelik}
+
+ECB'nin kusuru deterministik olmasıdır: aynı girdi aynı çıktıyı verir.
+Güvenli bir kipte ise aynı mesaj, aynı anahtarla iki kez şifrelendiğinde **farklı** sonuçlar çıkmalıdır.
+
+Bunun için şifrelemeye her mesajda değişen bir girdi eklenir:
+
+| Ad | Kural | Kullanan kip |
+|---|---|---|
+| **Başlatma vektörü (IV)** | Rastgele ve önceden tahmin edilemez olmalı | CBC |
+| **Nonce** | Aynı anahtarla asla tekrarlanmamalı | CTR |
+
+İkisi de gizli değildir ve şifreli metinle birlikte açık olarak gönderilir.
+
+## CBC: blokları zincirlemek {#kip-cbc}
+
+**CBC** (*Cipher Block Chaining*) kipinde her açık blok, şifrelenmeden önce bir önceki şifreli blokla XOR'lanır.
+İlk blok için bu görevi IV yapar, yani $C_0 = IV$ alınır.
+
+$$C_i = E(K, M_i \oplus C_{i-1}) \qquad\qquad M_i = D(K, C_i) \oplus C_{i-1}$$
+
+{{< include diagrams/kip-cbc.mermaid >}}
+
+Artık aynı açık bloklar farklı şifreli bloklar verir, çünkü önceki bloklar farklıdır.
+
+- **Şifreleme sıralıdır:** Bir blok bitmeden sonrakine geçilemez.
+  Şifre çözme ise paralel yapılabilir.
+- **IV tahmin edilememelidir:** 2011'deki BEAST saldırısı, eski TLS sürümlerinde IV'nin tahmin edilebilmesinden yararlandı.
+- **Bütünlük yoktur:** Elmas $C_{i-1}$ içinde bir biti çevirirse $M_i$ içinde aynı konumdaki bit çevrilir, $M_{i-1}$ ise anlamsızlaşır.
+
+### Dolgu {#kip-dolgu}
+
+CBC tam bloklarla çalışır, gerçek mesajların uzunluğu ise 16'nın katı olmayabilir.
+Eksik kısım **dolgu** (*padding*) ile tamamlanır.
+
+En yaygın yöntem PKCS#7'dir: $n$ bayt eksikse, her birinin değeri $n$ olan $n$ bayt eklenir.
+
+| Mesaj | Eklenen dolgu (onaltılık) |
+|---|---|
+| 13 bayt | `03 03 03` |
+| 15 bayt | `01` |
+| 16 bayt | 16 tane `10`, yani tam bir blok |
+
+Son satır şaşırtıcı görünebilir.
+Mesaj tam oturduğunda bile dolgu eklenir, yoksa Burak son baytın mesaja mı dolguya mı ait olduğunu bilemezdi.
+
+### Dolgu kâhini saldırısı {#kip-dolgu-kahini}
+
+Burak'ın sunucusu mesajı çözdükten sonra dolguyu denetler ve bozuksa "dolgu hatası" döndürür.
+Zararsız görünen bu mesaj, bütün metni ele verir.
+
+Elmas, yakaladığı bir blok ile kendi seçtiği bir "önceki blok" gönderir.
+Önceki bloğun son baytı için 256 değeri dener.
+Sunucu "dolgu doğru" dediğinde, çözülen bloğun son baytının `01` olduğunu anlar ve XOR ile gerçek baytı hesaplar.
+Sonra `02 02` için bir önceki bayta geçer ve böyle devam eder.
+
+Sunucu, sorulan her soruya "evet" ya da "hayır" diyen bir kâhin gibi davrandığı için buna **dolgu kâhini** (*padding oracle*) saldırısı denir.
+
+```{.python code-line-numbers="true"}
+{{< include src/kip_dolgu_kahini.py >}}
+```
+
+Çıktı:
+
+```text
+Toplantı saat 14.30'da, kapı kodu 7315
+```
+
+Elmas anahtarı hiç öğrenmeden mesajın tamamını okudu.
+Bunun için blok başına ortalama 2.000 kadar soru yetti, oysa AES-128 anahtarını denemek $2^{128}$ işlem isterdi.
+
+Saldırıyı Serge Vaudenay 2002'de yayımladı.
+2014'teki **POODLE** saldırısı aynı fikirle SSL 3.0'ın sonunu getirdi.
+
+::: {.callout-important}
+## Ders
+
+Kırılan AES değildi.
+Sorun, değiştirilmiş bir şifreli metnin **çözülüp işlenmesiydi**.
+Bütünlük önce denetlenseydi, Elmas'ın gönderdiği bloklar çözülmeden reddedilirdi.
+:::
+
+## CTR: blok şifreden akış şifresi {#kip-ctr}
+
+**CTR** (*counter*, sayaç) kipinde mesaj AES'e hiç girmez.
+Bir nonce ile artan bir sayaç şifrelenir ve çıkan anahtar akışı mesajla XOR'lanır:
+
+$$C_i = M_i \oplus E(K, N \,\|\, i)$$
+
+{{< include diagrams/kip-ctr.mermaid >}}
+
+Bu, akış şifreleri bölümünde gördüğümüz yapının aynısıdır, yalnızca üreteç olarak AES kullanılır.
+
+- **Dolgu gerekmez:** Son bloktan yalnızca gereken baytlar kullanılır.
+- **Paralel çalışır:** Hem şifreleme hem çözme bloklar hâlinde aynı anda yapılabilir.
+- **İstenen yerden başlanabilir:** Büyük bir dosyanın ortası, baştan başlamadan çözülür.
+- **Yalnızca $E$ yeter:** AES'in şifre çözme yönü hiç kullanılmaz.
+
+Akış şifrelerinin iki zayıflığı da aynen geçerlidir:
+
+- **Nonce tekrarlanırsa** iki şifreli mesajın XOR'u, iki açık mesajın XOR'una eşit olur.
+- **Bütünlük yoktur:** Elmas istediği biti çevirebilir.
+
+### Python ile CBC ve CTR
+
+Aşağıdaki kod, iki kipi tek blokluk AES'ten kuruyor ve kütüphaneyle karşılaştırıyor.
+
+```{.python code-line-numbers="true"}
+{{< include src/kip_cbc_ctr.py >}}
+```
+
+Çıktı:
+
+```text
+True
+True
+b'dolgu gerekmez'
+```
+
+### Alıştırma: kipleri elle hesaplayın {#kip-alistirma}
+
+3 bitlik bloklarla çalışan oyuncak bir şifrenin, seçilen anahtar için tablosu şöyle olsun:
+
+| Girdi | 000 | 001 | 010 | 011 | 100 | 101 | 110 | 111 |
+|---|---|---|---|---|---|---|---|---|
+| **Çıktı** | 101 | 011 | 110 | 000 | 010 | 111 | 100 | 001 |
+
+Mesaj üç aynı bloktan oluşuyor: `010 010 010`.
+
+1. ECB ile şifreleyin.
+2. CBC ile şifreleyin, IV `001` olsun.
+3. CTR ile şifreleyin, sayaç `100` değerinden başlasın.
+4. Hangi sonuç, mesajın aynı bloklardan oluştuğunu ele veriyor?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. `110 110 110`
+2. `000 110 010`
+    - $010 \oplus 001 = 011 \to 000$
+    - $010 \oplus 000 = 010 \to 110$
+    - $010 \oplus 110 = 100 \to 010$
+3. `000 101 110`
+    - $E(100) = 010$ ve $010 \oplus 010 = 000$
+    - $E(101) = 111$ ve $010 \oplus 111 = 101$
+    - $E(110) = 100$ ve $010 \oplus 100 = 110$
+4. Yalnızca ECB.
+:::
+
+## Hangi kip, ne zaman? {#kip-secim}
+
+| | ECB | CBC | CTR |
+|---|---|---|---|
+| **Desenleri gizler** | Hayır | Evet | Evet |
+| **Bütünlük** | Yok | Yok | Yok |
+| **Ek girdi** | Yok | Rastgele IV | Tekrarsız nonce |
+| **Dolgu** | Gerekir | Gerekir | Gerekmez |
+| **Paralel şifreleme** | Evet | Hayır | Evet |
+| **Bugün** | Kullanılmamalı | Yalnızca eski sistemlerde | Yalnızca bir MAC ile birlikte |
+
+::: {.callout-note}
+## Disk şifreleme: XTS
+
+BitLocker ve FileVault gibi disk şifreleme araçları genellikle **AES-XTS** kipini kullanır.
+Diskteki bir sektörde nonce ve etiket için fazladan yer yoktur.
+XTS, sektör numarasını şifrelemeye katarak aynı verinin farklı sektörlerde farklı görünmesini sağlar.
+Bedeli, gerçek bir bütünlük korumasının olmamasıdır.
+:::
+
+### Eksik parça: bütünlük {#kip-butunluk}
+
+Tablonun ikinci satırı önemlidir: üç kipin hiçbiri bütünlük sağlamaz.
+Elmas şifreli metni değiştirebilir ve Burak bunu fark etmez.
+Dolgu kâhini saldırısı da bu boşluktan doğar.
+
+Eksik parçayı adım adım tamamlayacağız:
+
+1. **Özet fonksiyonları:** Verinin kısa bir parmak izini çıkarır.
+2. **İleti kimlik doğrulama kodları (MAC):** Parmak izine gizli bir anahtar katar.
+3. **AEAD:** Şifreleme ile MAC'i tek bir işlemde birleştirir.
+
+## Bölüm özeti {#kip-bolum-ozeti}
+
+- **Çalışma kipi:** Blok şifrenin uzun mesajlara nasıl uygulanacağını belirler.
+- **ECB:** Aynı bloklar aynı çıktıyı verir, desenler görünür, kullanılmaz.
+- **CBC:** Blokları zincirler, rastgele IV ve dolgu ister, dolgu kâhinine açıktır.
+- **CTR:** Blok şifreyi akış şifresine çevirir, bütünlük sağlamaz.
+- **IV ve nonce:** Gizli değildir, ama IV tahmin edilememeli, nonce tekrarlanmamalıdır.
+- **Eksik parça:** Bu kiplerin hiçbiri tek başına bütünlük sağlamaz.
+
+## İleri okuma {#kip-ileri-okuma}
+
+- J. Katz, Y. Lindell, *Introduction to Modern Cryptography*
+- N. Ferguson, B. Schneier, T. Kohno, *Cryptography Engineering*
+- NIST SP 800-38A (ECB, CBC, CTR) ve [Aralık 2026 taslağı](https://csrc.nist.gov/News/2026/nist-releases-sp-800-38ar1-ipd-for-comments)
+- S. Vaudenay (2002), *Security Flaws Induced by CBC Padding*
+- B. Möller, T. Duong, K. Kotowicz (2014), [This POODLE Bites](https://openssl-library.org/files/ssl-poodle.pdf)
+- Citizen Lab (2020), [Move Fast and Roll Your Own Crypto](https://citizenlab.ca/2020/04/move-fast-roll-your-own-crypto-a-quick-look-at-the-confidentiality-of-zoom-meetings/)

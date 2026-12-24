@@ -1,0 +1,12 @@
+
+```{mermaid}
+flowchart TB
+    IV["IV (rastgele)"] --> X1(("XOR"))
+    M1["Açık blok M1"] --> X1
+    X1 --> E1["AES (K)"]
+    E1 --> C1["Şifreli blok C1"]
+    C1 --> X2(("XOR"))
+    M2["Açık blok M2"] --> X2
+    X2 --> E2["AES (K)"]
+    E2 --> C2["Şifreli blok C2"]
+```

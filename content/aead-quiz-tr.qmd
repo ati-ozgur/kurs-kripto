@@ -1,0 +1,105 @@
+# Quiz: Kimlik Doğrulamalı Şifreleme (AEAD) {#aead-quiz .unnumbered}
+
+**Soru 1**
+
+AEAD hangi iki güvenceyi birlikte sağlar?
+
+A) Gizlilik ve bütünlük
+B) Gizlilik ve inkâr edilemezlik
+C) Bütünlük ve sıkıştırma
+D) Anahtar değişimi ve imza
+
+**Soru 2**
+
+Bir AEAD'de ek veri (associated data) için hangisi doğrudur?
+
+A) Şifrelenir ama doğrulanmaz
+B) Şifrelenmez ama değiştirilirse fark edilir
+C) Gizli anahtarın bir parçasıdır
+D) Etiketten sonra atılır
+
+**Soru 3**
+
+Encrypt-then-MAC yapısında etiket neyin üzerinden hesaplanır?
+
+A) Yalnızca açık metnin
+B) Yalnızca anahtarın
+C) Nonce ve ek veri dahil, şifreli metnin
+D) Açık metnin uzunluğunun
+
+**Soru 4**
+
+AES-GCM mesajı şifrelemek için hangi kipi kullanır?
+
+A) CTR
+B) CBC
+C) ECB
+D) XTS
+
+**Soru 5**
+
+AES-GCM'de aynı anahtarla aynı nonce iki kez kullanılırsa ne olur?
+
+A) Yalnızca şifreleme yavaşlar
+B) Kütüphane her zaman hata verir
+C) Hem gizlilik hem bütünlük zarar görür
+D) AES anahtarı doğrudan ortaya çıkar
+
+**Soru 6**
+
+Burak'a gelen mesajın etiketi uymuyor.
+Ne yapmalıdır?
+
+A) Mesajı çözüp anlamlıysa kabul etmelidir
+B) Yalnızca bozuk baytları düzeltmelidir
+C) Etiketi yeniden hesaplayıp mesaja eklemelidir
+D) Mesajı tamamen reddetmelidir
+
+**Soru 7**
+
+AES-GCM'de 96 bitlik nonce rastgele seçiliyorsa, aynı anahtarla en fazla kaç mesaj şifrelenmelidir?
+
+A) $2^{32}$
+B) $2^{64}$
+C) $2^{96}$
+D) $2^{128}$
+
+**Soru 8**
+
+AEAD tek başına hangisini **sağlamaz**?
+
+A) Mesajın gizliliğini
+B) Mesajın bütünlüğünü
+C) Ek verinin bütünlüğünü
+D) Eski bir mesajın yeniden gönderilmesine karşı korumayı
+
+**Soru 9**
+
+Nonce'un tekrarlanmayacağı garanti edilemiyorsa hangisi daha güvenlidir?
+
+A) AES-GCM
+B) ChaCha20-Poly1305
+C) AES-CTR
+D) AES-GCM-SIV
+
+**Soru 10**
+
+Yeni bir mesajlaşma uygulaması için hangisi seçilmelidir?
+
+A) AES-256-ECB
+B) AES-128-GCM
+C) AES-256-CBC, MAC olmadan
+D) AES-256-CTR, MAC olmadan
+
+## Quiz Cevaplar {#aead-quiz-cevaplar .unnumbered}
+
+1. A: İnkâr edilemezlik için sayısal imza gerekir.
+2. B: Örneğin bir paketin adresi okunabilir kalır ama değiştirilemez.
+3. C: Böylece Burak, şifreyi çözmeden önce her şeyi denetleyebilir.
+4. A: Etiketi ise GHASH ile üretir.
+5. C: Mesajların XOR'u ve doğrulama anahtarı ortaya çıkabilir, AES anahtarı ise çıkmaz.
+6. D: Çözülen metnin bir kısmını kullanmak bile saldırılara kapı açar.
+7. A: Daha fazlasında nonce'un rastlantıyla tekrarlanma olasılığı kabul edilemez hâle gelir.
+8. D: Bunun için mesaj numarası gibi ayrı bir denetim gerekir.
+9. D: Nonce tekrarlanırsa yalnızca aynı mesajın yeniden gönderildiği anlaşılır.
+10. B: Kip, anahtar uzunluğundan daha belirleyicidir, diğer üçünde bütünlük yoktur.
