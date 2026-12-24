@@ -1,0 +1,107 @@
+# Quiz: Özet (Hash) Fonksiyonları {#hash-quiz .unnumbered}
+
+**Soru 1**
+
+Tek yönlü fonksiyon ne demektir?
+
+A) Yalnızca bir kez hesaplanabilen fonksiyon
+B) Hesaplanması kolay, tersine çevrilmesi pratikte imkânsız olan fonksiyon
+C) Hesaplanması zor, tersine çevrilmesi kolay olan fonksiyon
+D) Yalnızca gizli anahtarla hesaplanabilen fonksiyon
+
+**Soru 2**
+
+1 GB'lık bir dosyanın MD5 özeti kaç bittir?
+
+A) 32
+B) 512
+C) Dosyanın boyutuna bağlıdır
+D) 128
+
+**Soru 3**
+
+Girdinin tek bir biti değişirse iyi bir özet fonksiyonunun çıktısında ne olur?
+
+A) Bitlerin yaklaşık yarısı değişir
+B) Yalnızca bir bit değişir
+C) Bitlerin hepsi değişir
+D) Hiçbir bit değişmez
+
+**Soru 4**
+
+Elmas'ın elinde Ayşe'nin hazırladığı bir sözleşme var.
+Elmas, aynı özete sahip farklı bir sözleşme arıyor.
+Hangi özellik bunu zorlaştırır?
+
+A) Çığ etkisi
+B) Sabit uzunluk
+C) İkinci ön görüntü direnci
+D) Belirlenimcilik
+
+**Soru 5**
+
+Özet fonksiyonlarında çakışmalar neden kaçınılmazdır?
+
+A) Algoritmalarda yazılım hatası olduğu için
+B) Olası girdiler sınırsız, çıktılar ise sınırlı olduğu için
+C) Özetler gizli tutulmadığı için
+D) Bilgisayarlar yavaş olduğu için
+
+**Soru 6**
+
+256 bitlik ideal bir özet fonksiyonunda herhangi bir çakışma bulmak yaklaşık kaç deneme gerektirir?
+
+A) $2^{256}$
+B) $2^{64}$
+C) $256$
+D) $2^{128}$
+
+**Soru 7**
+
+En az iki kişinin doğum gününün aynı olma olasılığının %50'yi geçmesi için kaç kişi yeterlidir?
+
+A) 23
+B) 100
+C) 183
+D) 365
+
+**Soru 8**
+
+2017'deki SHAttered saldırısında ne gösterildi?
+
+A) Verilen bir SHA-1 özetinden mesajın bulunabildiği
+B) SHA-256 için bir çakışma üretilebildiği
+C) Aynı SHA-1 özetine sahip iki farklı PDF hazırlanabildiği
+D) Parolaların tuzsuz saklanabileceği
+
+**Soru 9**
+
+Parolaları özetlemeden önce tuz eklemek neyi sağlar?
+
+A) Özeti gizli tutar
+B) Önceden hesaplanmış tabloları işe yaramaz hâle getirir
+C) Tek bir parolaya kaba kuvvet saldırısını imkânsız kılar
+D) Özetin uzunluğunu artırır
+
+**Soru 10**
+
+Parola saklamak için hangisi seçilmelidir?
+
+A) MD5
+B) Tek başına SHA-256
+C) SHA-1
+D) Argon2id
+
+## Quiz Cevaplar {#hash-quiz-cevaplar .unnumbered}
+
+1. B: Karıştırılmış iki boyayı yeniden ayırmaya benzer.
+2. D: Girdi ne kadar uzun olursa olsun özetin uzunluğu değişmez.
+3. A: Buna çığ etkisi denir.
+4. C: İlk mesaj bellidir, ona bir eş aranır.
+   Çakışma direncinde ise saldırgan iki mesajı da kendisi seçer.
+5. B: Güvercin yuvası ilkesinin sonucudur.
+6. D: Doğum günü paradoksu nedeniyle $2^{n/2}$ deneme yeterlidir.
+7. A: 23 kişide 253 çift vardır, olasılık %50,7 olur.
+8. C: İki dosyayı da araştırmacılar hazırladı, mevcut bir dosyaya eş üretilmedi.
+9. B: Aynı parolalar farklı özetler verir, ama tuz kaba kuvveti yavaşlatmaz.
+10. D: Diğerleri hızlıdır, saniyede milyarlarca aday denenebilir.

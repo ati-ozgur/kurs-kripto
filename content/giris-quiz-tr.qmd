@@ -1,0 +1,106 @@
+# Quiz: Kriptografiye Giriş {#giris-quiz .unnumbered}
+
+**Soru 1**
+
+TLS'te el sıkışma aşamasının görevi nedir?
+
+A) Verileri sıkıştırmak
+B) Ortak bir gizli anahtar kurmak
+C) Kullanıcının parolasını saklamak
+D) Web sayfasını hızlandırmak
+
+**Soru 2**
+
+Kerckhoffs ilkesine göre bir sistemin güvenliği neye dayanmalıdır?
+
+A) Algoritmanın gizli tutulmasına
+B) Şifreli metnin gizli tutulmasına
+C) Mesajın kısa olmasına
+D) Yalnızca anahtarın gizliliğine
+
+**Soru 3**
+
+29 harfli Türk alfabesinde 3 kaydırmalı Sezar şifresiyle `KALE` kelimesi nasıl şifrelenir?
+
+A) `MCNG`
+B) `LBMF`
+C) `NÇOĞ`
+D) `NDOH`
+
+**Soru 4**
+
+Yerine koyma şifresinin yaklaşık $2^{103}$ anahtarı vardır.
+Buna rağmen neden kolayca kırılır?
+
+A) Harflerin frekansları şifreli metinde korunur
+B) Bu kadar anahtar kısa sürede denenebilir
+C) Anahtar şifreli metnin içinde gönderilir
+D) Şifreli metin açık metinden kısadır
+
+**Soru 5**
+
+Bir Vigenère şifresinde anahtar uzunluğunun 5 olduğu bulunursa saldırı nasıl sürer?
+
+A) $29!$ anahtarın hepsi denenir
+B) Metin 5 ayrı Sezar şifresi gibi çözülür
+C) Metnin yalnızca ilk 5 harfi çözülür
+D) Saldırı ilerleyemez
+
+**Soru 6**
+
+Enigma'nın kırılmasını sağlayan asıl neden hangisidir?
+
+A) Anahtar sayısının çok az olması
+B) Makinede hiç rotor bulunmaması
+C) Mesajların şifrelenmeden gönderilmesi
+D) Yapısal zayıflıklar ve kullanım hataları
+
+**Soru 7**
+
+Heartbleed (2014) olayı neyi gösterir?
+
+A) AES'in matematiksel olarak kırıldığını
+B) Uzun anahtarların zararlı olduğunu
+C) Sağlam algoritmaların hatalı bir uygulamayla işe yaramayabileceğini
+D) Gizli algoritmaların daha güvenli olduğunu
+
+**Soru 8**
+
+Dört arkadaş, maaşlarını kimseye söylemeden ortalama maaşı öğrenmek istiyor.
+Hangi yöntem bu işe uygundur?
+
+A) Güvenli çok taraflı hesaplama
+B) Sezar şifresi
+C) Disk şifreleme
+D) Frekans analizi
+
+**Soru 9**
+
+Modern kriptografide yeni bir yapı tasarlarken ilk adım nedir?
+
+A) Algoritmayı gizlemek
+B) Güvenliği ispatlamak
+C) Tehdit modelini tanımlamak
+D) En uzun anahtarı seçmek
+
+**Soru 10**
+
+DES bugün neden güvensiz kabul edilir?
+
+A) Algoritması yayımlandığı için
+B) 56 bitlik anahtarı kaba kuvvetle bulunabildiği için
+C) Yalnızca harfleri şifreleyebildiği için
+D) Blokları 128 bit olduğu için
+
+## Quiz Cevaplar {#giris-quiz-cevaplar .unnumbered}
+
+1. B: Veriler daha sonra, kayıt katmanında bu anahtarla şifrelenir.
+2. D: Algoritmayı saldırganın da bildiği varsayılır.
+3. C: K harfi N, A harfi Ç, L harfi O, E harfi Ğ olur.
+4. A: Büyük anahtar uzayı gerekli ama yeterli değildir.
+5. B: Her 5. harf aynı miktarda kaydırılmıştır, her gruba ayrı frekans analizi yapılır.
+6. D: Örneğin hiçbir harf kendisine şifrelenmiyordu.
+7. C: Algoritmalar sağlamdı, OpenSSL'deki hata sunucu belleğini sızdırdı.
+8. A: Güvenilir bir aracıyla yapılabilen her hesaplama aracısız da yapılabilir.
+9. C: Saldırganın gücü ve neyin kırılma sayılacağı baştan belirlenir.
+10. B: 1998'de anahtar yaklaşık 56 saatte bulundu.

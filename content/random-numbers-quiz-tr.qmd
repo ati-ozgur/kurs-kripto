@@ -1,0 +1,54 @@
+# Quiz: Rastgele Sayılar {#rastgele-quiz .unnumbered}
+
+**Soru 1**
+
+Python'da bir şifreleme anahtarı üretmek için hangi modül kullanılmalıdır?
+
+A) `random`
+B) `math`
+C) `secrets`
+D) `time`
+
+**Soru 2**
+
+128 bitlik rastgele bir anahtarı hangi çağrı üretir?
+
+A) `secrets.token_bytes(16)`
+B) `secrets.token_bytes(128)`
+C) `secrets.randbelow(128)`
+D) `secrets.randbits(16)`
+
+**Soru 3**
+
+`secrets.randbelow(6)` hangi değerleri döndürebilir?
+
+A) 1, 2, 3, 4, 5, 6
+B) 0, 1, 2, 3, 4, 5, 6
+C) 1, 2, 3, 4, 5
+D) 0, 1, 2, 3, 4, 5
+
+**Soru 4**
+
+Parola sıfırlama bağlantısına eklenecek rastgele değer için en uygun çağrı hangisidir?
+
+A) `secrets.randbelow(100)`
+B) `secrets.token_urlsafe(32)`
+C) `random.random()`
+D) `secrets.choice("AB")`
+
+**Soru 5**
+
+Java'da kriptografik rastgele sayı üretmek için hangisi kullanılır?
+
+A) `java.util.Random`
+B) `Math.random()`
+C) `java.security.SecureRandom`
+D) `System.currentTimeMillis()`
+
+## Quiz Cevaplar {#rastgele-quiz-cevaplar .unnumbered}
+
+1. C: `random` modülünün çıktıları tahmin edilebilir, güvenlik için tasarlanmamıştır.
+2. A: Parametre bayt sayısıdır, 16 bayt 128 bit eder.
+3. D: Aralık $[0, n)$ biçimindedir, 6 dahil değildir.
+4. B: Değer hem URL içinde kullanılabilir hem de tahmin edilemeyecek kadar uzundur.
+5. C: C#/.NET'teki karşılığı `RandomNumberGenerator` sınıfıdır.

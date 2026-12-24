@@ -510,8 +510,6 @@ Cloudflare verilerine göre 2026 sonbaharında kullanıcı trafiğinin yaklaşı
 - **Güven zinciri:** Sertifikalar açık anahtarı bir kimliğe bağlar.
 - **Geleceğe hazırlık:** RSA ve ECC'den kuantum sonrası algoritmalara geçiş başladı.
 
-{{< include asimetrik-sifreleme-quiz-tr.md >}}
-
 ## İleri okuma
 
 - C. Paar, J. Pelzl, *Understanding Cryptography*

@@ -1,0 +1,105 @@
+# Quiz: Simetrik Şifreler {#simetrik-quiz .unnumbered}
+
+**Soru 1**
+
+Ayşe, mesajını simetrik bir şifreyle ve $K$ anahtarıyla şifreledi.
+Burak bu mesajı hangi anahtarla çözer?
+
+A) Kendi özel anahtarıyla
+B) Aynı $K$ anahtarıyla
+C) Ayşe'nin açık anahtarıyla
+D) Anahtara gerek yoktur
+
+**Soru 2**
+
+Simetrik şifre tanımında hangisi her zaman deterministiktir?
+
+A) Şifreleme algoritması $E$
+B) Anahtar seçimi
+C) Hem $E$ hem de anahtar seçimi
+D) Şifre çözme algoritması $D$
+
+**Soru 3**
+
+Vernam şifresinde $M = 1100$ ve $K = 1010$ ise $C$ nedir?
+
+A) 0110
+B) 1000
+C) 1110
+D) 0011
+
+**Soru 4**
+
+Vernam şifresinde $C = 1001$ ve $K = 0011$ ise $M$ nedir?
+
+A) 0001
+B) 1011
+C) 1010
+D) 0101
+
+**Soru 5**
+
+Vernam şifresinde şifreleme ve çözme neden aynı işlemdir?
+
+A) Aynı değerle iki kez XOR yapmak başlangıçtaki değeri geri verir
+B) Anahtar her zaman sıfırdır
+C) Şifreli metin mesajla aynıdır
+D) XOR yalnızca bir kez uygulanabilir
+
+**Soru 6**
+
+Aşağıdakilerden hangisi mükemmel gizliliğin şartlarından biri **değildir**?
+
+A) Anahtarın en az mesaj kadar uzun olması
+B) Anahtarın tam rastgele olması
+C) Anahtarın yalnızca bir kez kullanılması
+D) Algoritmanın gizli tutulması
+
+**Soru 7**
+
+10 MB'lık bir dosyayı Vernam şifresiyle mükemmel gizlilikle şifrelemek için anahtar en az ne kadar uzun olmalıdır?
+
+A) 128 bit
+B) 256 bit
+C) 10 MB
+D) 20 MB
+
+**Soru 8**
+
+Vernam şifresinin günlük kullanımdaki en büyük sorunu nedir?
+
+A) Şifrelemenin çok yavaş olması
+B) Mesaj kadar uzun ve tek kullanımlık anahtarları paylaşmanın zorluğu
+C) Kısa mesajları şifreleyememesi
+D) Kaba kuvvetle kolayca kırılması
+
+**Soru 9**
+
+Venona projesinde Sovyet mesajlarının çözülebilmesini sağlayan hata neydi?
+
+A) Aynı ped sayfalarının birden fazla kez kullanılması
+B) Anahtarların mesajdan uzun olması
+C) Algoritmanın herkes tarafından bilinmesi
+D) Mesajların telgrafla gönderilmesi
+
+**Soru 10**
+
+XKCD 538 karikatürünün anahtar güvenliği hakkındaki mesajı nedir?
+
+A) Uzun anahtarlar gereksizdir
+B) Dizüstü bilgisayarlar şifrelenmemelidir
+C) Saldırgan, şifreyi kırmak yerine anahtarı bilen kişiyi hedef alabilir
+D) RSA, simetrik şifrelerden daha güvenlidir
+
+## Quiz Cevaplar {#simetrik-quiz-cevaplar .unnumbered}
+
+1. B: Simetrik şifrelemede iki taraf da aynı gizli anahtarı kullanır.
+2. D: $E$ genellikle rastgeleleştirilmiştir, $D$ ise aynı girdilerle hep aynı mesajı verir.
+3. A: $1100 \oplus 1010 = 0110$.
+4. C: $1001 \oplus 0011 = 1010$.
+5. A: $(M \oplus K) \oplus K = M$.
+6. D: Güvenlik algoritmanın değil, anahtarın gizliliğine dayanır.
+7. C: Shannon'a göre $|K| \geq |M|$ olmalıdır.
+8. B: XOR çok hızlıdır, zor olan anahtarı üretmek ve güvenle ulaştırmaktır.
+9. A: Tek kullanımlık ped yalnızca bir kez kullanılırsa güvenlidir.
+10. C: Güçlü bir şifre, anahtarın başka yollarla ele geçirilmesini önlemez.

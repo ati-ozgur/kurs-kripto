@@ -347,8 +347,6 @@ Ancak o da bir anahtar akışı üretip mesajla XOR'ladığı için bu bölümde
 - **RC4:** Akışındaki sapmalar ve WEP'teki yanlış kullanım nedeniyle terk edildi.
 - **Bugün:** ChaCha20-Poly1305 veya AES-GCM, sınanmış bir kütüphaneyle kullanılır.
 
-{{< include akis-sifreleri-quiz-tr.md >}}
-
 ## İleri okuma {#akis-ileri-okuma}
 
 - C. Paar, J. Pelzl, *Understanding Cryptography*

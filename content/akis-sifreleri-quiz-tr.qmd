@@ -1,4 +1,4 @@
-## Quiz {#akis-quiz}
+# Quiz: Akış Şifreleri {#akis-quiz .unnumbered}
 
 **Soru 1**
 
@@ -90,7 +90,7 @@ B) Yalnızca ChaCha20
 C) ChaCha20-Poly1305
 D) Tek bir LFSR
 
-### Quiz Cevaplar {#akis-quiz-cevaplar}
+## Quiz Cevaplar {#akis-quiz-cevaplar .unnumbered}
 
 1. D: Shannon'a göre anahtar en az mesaj kadar uzun olmalıdır.
 2. B: Anahtar akışı kendisiyle XOR'lanınca sıfırlanır.

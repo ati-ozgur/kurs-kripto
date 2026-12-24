@@ -1,4 +1,4 @@
-## Quiz
+# Quiz: İleti Kimlik Doğrulama Kodları {#mac-quiz .unnumbered}
 
 **Soru 1**
 
@@ -64,7 +64,7 @@ B) Mesajın hiçbir şifreleme yapılmadan sadece düz metin ve anahtarsız SHA-
 C) Her ağ paketi için yeni bir asimetrik anahtar çifti oluşturularak doğrudan RSA ile şifreleme yapılması.
 D) CPA-güvenli bir şifreleyici ile güvenli bir MAC yapısını birleştiren Kimlik Doğrulamalı Şifreleme (Authenticated Encryption / örn. Encrypt-then-MAC veya GCM).
 
-### Quiz Cevaplar
+## Quiz Cevaplar {#mac-quiz-cevaplar .unnumbered}
 
 1. C
 2. A

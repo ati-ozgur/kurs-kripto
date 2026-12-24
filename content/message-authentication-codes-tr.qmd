@@ -73,6 +73,3 @@ Günümüzde en yaygın kullanılan MAC yapılarından biridir.
 
 
 {{< include mac-sunum-ozeti-tr.md >}}
-
-{{< include message-authentication-codes-quiz-tr.md >}}
-

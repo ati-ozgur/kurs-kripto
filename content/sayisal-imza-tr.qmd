@@ -449,8 +449,6 @@ Bu yüzden anahtarı büyütmek geçişi ertelemez.
 - **Güven zinciri:** Sertifika kimliği, zaman damgası tarihi kanıtlar.
 - **Geleceğe hazırlık:** ML-DSA ve SLH-DSA'ya geçiş başladı.
 
-{{< include sayisal-imza-quiz-tr.md >}}
-
 ## İleri okuma {#imza-ileri-okuma}
 
 - C. Paar, J. Pelzl, *Understanding Cryptography*

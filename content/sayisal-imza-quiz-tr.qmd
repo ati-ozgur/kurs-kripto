@@ -1,4 +1,4 @@
-## Quiz {#imza-quiz}
+# Quiz: Sayısal İmzalar {#imza-quiz .unnumbered}
 
 **Soru 1**
 
@@ -90,7 +90,7 @@ B) ECDSA
 C) RSA-4096
 D) ML-DSA
 
-### Quiz Cevaplar {#imza-quiz-cevaplar}
+## Quiz Cevaplar {#imza-quiz-cevaplar .unnumbered}
 
 1. B: İmzayı yalnızca Ayşe atabilmelidir, bu yüzden kendi özel anahtarını kullanır.
 2. D: Belge açık gider, gerekirse ayrıca şifrelenir.

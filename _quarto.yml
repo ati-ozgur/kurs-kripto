@@ -14,13 +14,21 @@ book:
   chapters:
     - index.qmd
     - content/giris.qmd
+    - content/giris-quiz-tr.qmd
     - content/random-numbers.qmd
+    - content/random-numbers-quiz-tr.qmd
     - content/simetrik-sifreler.qmd
+    - content/simetrik-sifreler-quiz-tr.qmd
     - content/stream-cipher.qmd
+    - content/akis-sifreleri-quiz-tr.qmd
     - content/hash-functions-tr.qmd
+    - content/hash-functions-quiz-tr.qmd
     - content/message-authentication-codes-tr.qmd
+    - content/message-authentication-codes-quiz-tr.qmd
     - content/asimetrik-sifreleme-tr.qmd
+    - content/asimetrik-sifreleme-quiz-tr.qmd
     - content/sayisal-imza-tr.qmd
+    - content/sayisal-imza-quiz-tr.qmd
 #    - summary.qmd
     - references.qmd
 

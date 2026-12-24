@@ -1,4 +1,4 @@
-## Quiz {#asimetrik-quiz}
+# Quiz: Asimetrik Şifreleme {#asimetrik-quiz .unnumbered}
 
 **Soru 1**
 
@@ -90,7 +90,7 @@ B) CA tarafından imzalanmış bir sertifika
 C) AES-256
 D) OAEP dolgusu
 
-### Quiz Cevaplar {#asimetrik-quiz-cevaplar}
+## Quiz Cevaplar {#asimetrik-quiz-cevaplar .unnumbered}
 
 1. C: Şifreleme alıcının açık anahtarıyla yapılır.
 2. B: Ayrık logaritma ise Diffie-Hellman ve ECC'nin temelidir.
