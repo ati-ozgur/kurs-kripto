@@ -44,10 +44,10 @@ $$\text{MAC} = \text{MAC-Algoritması}(K, M)$$
 
 
 
-3. Sadece kriptografik bir Hash fonksiyonu (örneğin SHA-256) kullanmak mesaj bütünlüğünü sağlar ancak **kimlik doğrulaması (authentication) sağlayamaz**. 
-Çünkü ortadaki bir saldırgan (Man-in-the-Middle) hem mesajı hem de mesajın Hash değerini değiştirip alıcıya gönderebilir. 
-Alıcı Hash'i doğrulasa bile mesajın kimden geldiğini anlayamaz.
-Bu noktada **MAC** özetleme (hash) sürecine gizli anahtar ekler.
+3. Sadece kriptografik bir özet (hash) fonksiyonu (örneğin SHA-256) kullanmak mesaj bütünlüğünü sağlar ancak **kimlik doğrulaması (authentication) sağlayamaz**. 
+Çünkü ortadaki bir saldırgan (Man-in-the-Middle) hem mesajı hem de mesajın özet değerini değiştirip alıcıya gönderebilir. 
+Alıcı özeti doğrulasa bile mesajın kimden geldiğini anlayamaz.
+Bu noktada **MAC** özetleme sürecine gizli anahtar ekler.
 
 
 {{< include ./diagrams/mac-man-in-middle-attack.mermaid >}}
@@ -55,14 +55,14 @@ Bu noktada **MAC** özetleme (hash) sürecine gizli anahtar ekler.
 
 ![Ortadaki saldırgan](images/Gemini-hash-vs-mac.jpeg)
 
-## MAC vs. Kriptografik Hash Karşılaştırması
+## MAC ve Kriptografik Özet Karşılaştırması
 
 {{< include ./tables/table-hash-vs-mac-tr.md >}}
 
 
 ## HMAC (Hash-based MAC)
 
-Hashing algoritması (MD5, SHA-1, SHA-256 vb.) ile gizli bir anahtarın özel yapılandırılmış iki aşamalı (inner/outer padding) bir kombinasyonudur.
+Özetleme algoritması (MD5, SHA-1, SHA-256 vb.) ile gizli bir anahtarın özel yapılandırılmış iki aşamalı (inner/outer padding) bir kombinasyonudur.
 Günümüzde en yaygın kullanılan MAC yapılarından biridir.
 	- TLS/SSL
 	- IPsec
@@ -70,7 +70,7 @@ Günümüzde en yaygın kullanılan MAC yapılarından biridir.
 
 ## CBC-MAC / CMAC
 
-Hash fonksiyonu yerine blok şifreleme (AES gibi) algoritmalarını kullanarak MAC etiketleri üretir.
+Özet fonksiyonu yerine blok şifreleme (AES gibi) algoritmalarını kullanarak MAC etiketleri üretir.
 
 
 

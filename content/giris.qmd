@@ -59,7 +59,7 @@ Diskteki dosyalar da aynı iki hedefi ister.
 ### Temel yapı taşı: simetrik şifreleme
 
 ```
-        Ayşe                   Bob
+        Ayşe                  Burak
 m  →  [ E ]  →  c  →  [ D ]  →  m
          k                k
 açık metin   şifreli metin   açık metin
@@ -93,13 +93,13 @@ WEP ve DVD’lerdeki CSS ise uzmanlarca incelenmemiş, kendi tasarımı şemalar
 ### 6. Kriptografinin çekirdeği
 
 ```
-Ayşe  ⟷──── k ────⟷  Bob
+Ayşe  ⟷──── k ────⟷  Burak
             ┆
             ▼
         Saldırgan
 ```
 
-1. **Gizli anahtar kurma:** Ayşe ile Bob, hat dinlenirken bile ortak bir k üzerinde anlaşır.
+1. **Gizli anahtar kurma:** Ayşe ile Burak, hat dinlenirken bile ortak bir k üzerinde anlaşır.
 
 2. **Güvenli iletişim:** k ile gönderilen mesajlar gizli kalır ve fark edilmeden değiştirilemez.
 
@@ -114,7 +114,7 @@ Saldırgan yalnızca dinlemekle kalmayıp mesajları değiştirebilir, silebilir
 
 ### Güvenli iletişimin ötesi
 
-- **Dijital imza:** Kimin imzaladığı ve belgenin değişmediği doğrulanır: e-imza, yazılım güncellemeleri.
+- **Sayısal (dijital) imza:** Kimin imzaladığı ve belgenin değişmediği doğrulanır: e-imza, yazılım güncellemeleri.
 - **Anonim iletişim:** Mix-net’ler ve Tor: kiminle konuştuğunuz gizli kalır.
 - **Anonim dijital para:** Kimliği açıklamadan harcamak, ama çifte harcamayı önlemek. Bitcoin yalnızca takma adlıdır; Zcash daha ileri gider.
 - **Protokoller:** Gizli açık artırma: yalnızca kazanan ve fiyat öğrenilir.
@@ -288,7 +288,7 @@ Orijinal derste İngilizce için aynı fikir “en sık harf eksi E” olarak an
 ### Rotor makineleri (1870–1943)
 
 - **Hebern makinesi:** Tek rotor. Her tuşa basıldığında rotor döner, yerine koyma tablosu değişir. Yine de frekans analiziyle kırılır.
-- **Enigma:** 3–5 rotor, II. Dünya Savaşı’nda Alman ordusu. Anahtar sayısı yaklaşık 2³⁶ (tıkaç panosuyla).
+- **Enigma:** 3–5 rotor, II. Dünya Savaşı’nda Alman ordusu. Anahtar sayısı yaklaşık 2⁶⁷ (3 rotor ve tıkaç panosuyla).
 
 **Nasıl kırıldı?**
 
@@ -297,9 +297,10 @@ Orijinal derste İngilizce için aynı fikir “en sık harf eksi E” olarak an
 
 **Notu:** Rotor makineleri, yerine koyma tablosunu her harften sonra değiştirerek frekans analizini zorlaştırmaya çalıştı. 
 Tek rotorlu Hebern makinesi, rotor 26 harf sonra başa döndüğü için hâlâ frekans analizine açıktı. 
-Enigma birden çok rotor ve tıkaç panosu kullanarak anahtar sayısını yaklaşık 2 üzeri 36’ya çıkardı. 
-Bu, bugünün ölçüsüyle küçük bir sayıdır: modern bir bilgisayar bu kadar anahtarı kısa sürede dener. 
-Rejewski’nin çalışmaları ve Bletchley Park’taki Bombe makineleri, kaba kuvvet ile yapısal zayıflıkları birleştirerek Enigma’yı kırdı.
+Enigma birden çok rotor ve tıkaç panosu kullanarak anahtar sayısını yaklaşık 2 üzeri 67’ye çıkardı (5 rotordan seçilen 3 rotor ve 10 kablolu tıkaç panosu). 
+Bu kadar anahtarı o dönemde tek tek denemek mümkün değildi. 
+Enigma’yı kıran, anahtar sayısının azlığı değil, yapısal zayıflıklar ve kullanım hatalarıydı: örneğin hiçbir harf kendisine şifrelenmiyordu. 
+Rejewski’nin çalışmaları ve Bletchley Park’taki Bombe makineleri bu zayıflıklardan yararlanarak denenecek olasılıkları azalttı.
 
 ### Modern dönem: standart şifreler
 

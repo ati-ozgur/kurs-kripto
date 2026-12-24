@@ -46,6 +46,8 @@
 
 ### Teorik güvence
 
-- Shannon 1949 yılında $$|K| \geq |M| $$ durumunda güvenliliği kanıtlamıştır.
-- yani eğer anahtar uzunluğunuz mesaj uzunluğunuza eşit veya ondan fazla ise.
+- Shannon 1949 yılında, aşağıdaki üç şart birlikte sağlandığında Vernam şifresinin mükemmel gizlilik sağladığını kanıtlamıştır:
+    - Anahtar en az mesaj kadar uzundur: $|K| \geq |M|$.
+    - Anahtar tam rastgeledir.
+    - Anahtar yalnızca bir kez kullanılır.
 

@@ -1,6 +1,6 @@
-# Hash Fonksiyonları
+# Özet (Hash) Fonksiyonları
 
-## Hash fonksiyonlar demo
+## Özet fonksiyonları demo
 
 ### Komut satırı
 
@@ -58,9 +58,9 @@ Temel Özellikler
 
 - Veri Bütünlüğü: Verilerin değiştirilmediğinden emin olunması.
 	* Dosya bütünlüğü doğrulama (yazılım indirmeleri için sağlama toplamları/checksum'lar).
-	* Dijital İmzalar: Mesajların gerçekliğinin doğrulanması.
+	* Sayısal (dijital) imzalar: Mesajların gerçekliğinin doğrulanması.
 - Veri tekilleştirme
-	* Sürüm kontrol sistemleri (commit hash'leri için SHA-1 kullanan Git).
+	* Sürüm kontrol sistemleri (commit özetleri için SHA-1 kullanan Git).
 	* Bulut depolamada tekilleştirme (deduplication).
 - Parola Saklama
  
@@ -75,7 +75,7 @@ Temel Özellikler
 https://statistics-fundamentals.com/calculators/birthday-paradox/
 
 
-### Hash fonksiyon örnekler
+### Özet fonksiyonu örnekleri
 
 {{< include tables/table-hash-functions.md >}}
 
@@ -83,7 +83,7 @@ https://statistics-fundamentals.com/calculators/birthday-paradox/
 
 
 
-### Common password hashes
+### Yaygın parolalar
 
 https://www.passwordrandom.com/most-popular-passwords
 https://en.wikipedia.org/wiki/List_of_the_most_common_passwords

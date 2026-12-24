@@ -4,8 +4,9 @@
 
 **Project Venona**
 
-OTP (one time pad) güvenlij anahtarı bir insan tarafından zar atılarak oluşturulmuştur.
-Ama anahtarın zor oluşturulması nedeniyle aynı anahtarla bir çok şey şifrelenmiştir.
+Sovyet istihbaratı yazışmalarında OTP (one time pad, tek kullanımlık ped) kullanıyordu.
+Ama rastgele anahtar üretmek yavaştı ve savaş koşullarında binlerce ped sayfası birden fazla kez basıldı.
+Böylece aynı anahtarla birden fazla mesaj şifrelendi.
 1943 yılında ABD Silahlı Kuvvetleri Özel Şifre Servisi (daha sonra NSA) tarafından yürütülen bir proje ile Sovyetler Birliği'nin dış istihbarat servislerinin kurduğu şifreli telgraf iletişiminde bir çok mesaj çözülmüştür.
 
 
@@ -13,9 +14,6 @@ Ama anahtarın zor oluşturulması nedeniyle aynı anahtarla bir çok şey şifr
 
 - Julius ve Ethel Rosenberg (ABD atom sırlarını Sovyetlere satan çift) ile "Beş Cambridge Ajanı" olarak bilinen ünlü İngiliz casus ağı bu mesajlar sayesinde ortaya çıkarıldı.
 
-
-
-So
 
 ### XKCD Anahtar güvenliği
 
