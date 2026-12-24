@@ -1,0 +1,7 @@
+
+```{mermaid}
+flowchart TB
+    X["X25519<br/>(klasik)"] -->|"sır 1"| K["Anahtar türetme (KDF)"]
+    M["ML-KEM-768<br/>(kuantuma dayanıklı)"] -->|"sır 2"| K
+    K --> O["Oturum anahtarı"]
+```

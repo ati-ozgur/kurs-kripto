@@ -1,0 +1,12 @@
+
+```{mermaid}
+sequenceDiagram
+    participant A as Ayşe
+    participant E as Elmas
+    participant B as Burak
+    Note over A,B: Bugün
+    A->>B: Anahtar değişimi (X25519) + şifreli veri
+    Note over E: Trafiği kaydeder, okuyamaz
+    Note over E: Yıllarca saklar
+    Note over E: Kuantum bilgisayar çıkar:<br/>Shor anahtarı bulur, kayıt çözülür
+```

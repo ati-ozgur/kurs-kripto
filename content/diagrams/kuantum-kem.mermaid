@@ -1,0 +1,12 @@
+
+```{mermaid}
+sequenceDiagram
+    participant A as Ayşe
+    participant B as Burak
+    Note over A: ek, dk = anahtar üret
+    A->>B: ek (açık anahtar, 1184 bayt)
+    Note over B: K, c = kapsülle(ek)
+    B->>A: c (kapsül, 1088 bayt)
+    Note over A: K = kapsülü aç(dk, c)
+    Note over A,B: İkisinde de aynı 32 baytlık K
+```

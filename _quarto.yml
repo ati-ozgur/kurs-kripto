@@ -35,6 +35,8 @@ book:
     - content/asimetrik-sifreleme-quiz-tr.qmd
     - content/sayisal-imza-tr.qmd
     - content/sayisal-imza-quiz-tr.qmd
+    - content/kuantum-tr.qmd
+    - content/kuantum-quiz-tr.qmd
 #    - summary.qmd
     - references.qmd
 

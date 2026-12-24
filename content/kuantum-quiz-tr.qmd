@@ -1,0 +1,105 @@
+# Quiz: Kuantum ve Kriptografi {#kuantum-quiz .unnumbered}
+
+**Soru 1**
+
+Yeterince büyük bir kuantum bilgisayar hangisini Shor algoritmasıyla kırar?
+
+A) AES-256
+B) SHA-384
+C) X25519
+D) ML-KEM
+
+**Soru 2**
+
+Shor algoritmasında kuantum bilgisayarın hızlandırdığı adım nedir?
+
+A) Periyot bulmak
+B) EBOB hesaplamak
+C) Rastgele sayı üretmek
+D) Bütün anahtarları tek tek denemek
+
+**Soru 3**
+
+Grover algoritması AES'i nasıl etkiler?
+
+A) Tamamen kırar
+B) Hiçbir etkisi yoktur
+C) Yalnızca AES-256'yı kırar
+D) Anahtar aramasını en iyi durumda karekökü kadar adıma indirir
+
+**Soru 4**
+
+"Şimdi topla, sonra çöz" saldırısı neden bugünün sorunudur?
+
+A) Kuantum bilgisayarlar bugün RSA-2048'i kırabildiği için
+B) Bugün kaydedilen trafik ileride çözülebileceği için
+C) İmzalar bugün taklit edilebildiği için
+D) AES bugün güvensiz olduğu için
+
+**Soru 5**
+
+Bir kurumun verisi 15 yıl gizli kalmalı, geçişi 3 yıl sürecek ve kuantum bilgisayara 10 yıl kaldığı varsayılıyor.
+Mosca eşitsizliğine göre durum nedir?
+
+A) Risk yok, çünkü $3 < 10$
+B) Risk yok, çünkü $15 > 10$
+C) Risk var, çünkü $15 + 3 > 10$
+D) Hesaplanamaz
+
+**Soru 6**
+
+Kuantum sonrası kriptografi (PQC) için hangisi doğrudur?
+
+A) Sıradan bilgisayarlarda çalışır
+B) Yalnızca kuantum bilgisayarlarda çalışır
+C) Anahtarı fotonlarla gönderir
+D) RSA'nın daha uzun anahtarlı biçimidir
+
+**Soru 7**
+
+ML-KEM ne için kullanılır?
+
+A) Belge imzalamak
+B) Dosya özeti almak
+C) Büyük dosyaları doğrudan şifrelemek
+D) İki taraf arasında ortak bir anahtar kurmak
+
+**Soru 8**
+
+X25519 ve ML-KEM-768'in birlikte kullanıldığı hibrit yapıda Elmas'ın oturum anahtarını bulması için ne gerekir?
+
+A) Yalnızca X25519'u kırması
+B) İkisini de kırması
+C) Yalnızca ML-KEM'i kırması
+D) Birini kırması, hangisi olduğu fark etmez
+
+**Soru 9**
+
+Kuantum anahtar dağıtımının (QKD) sınırlamalarından biri hangisidir?
+
+A) Shor algoritmasıyla kırılması
+B) Yalnızca kısa mesajlarda çalışması
+C) Tek başına kimlik doğrulama sağlamaması
+D) Sıradan bilgisayarları yavaşlatması
+
+**Soru 10**
+
+Bir kurumun kuantum sonrası geçişe hangi adımla başlaması önerilir?
+
+A) Bir kuantum bilgisayar satın almak
+B) Bütün RSA anahtarlarını 4096 bite çıkarmak
+C) TLS'i kapatmak
+D) Hangi algoritmanın nerede kullanıldığını gösteren bir envanter çıkarmak
+
+## Quiz Cevaplar {#kuantum-quiz-cevaplar .unnumbered}
+
+1. C: X25519 ayrık logaritmaya dayanır, diğerleri için Shor işe yaramaz.
+2. A: Periyot bulunduktan sonra çarpanlar sıradan bir bilgisayarda hesaplanır.
+3. D: Adımlar sıralı olduğu için uygulamada tehdit sınırlıdır, AES-256 güvenli kalır.
+4. B: Bu yüzden önce anahtar değişimi değiştirilir.
+5. C: $18 > 10$, verinin bir kısmı gizli kalması gereken süre dolmadan okunabilir.
+6. A: Anahtarı fotonlarla gönderen yöntem ise QKD'dir.
+7. D: Bu anahtarla veri, AES-GCM gibi bir AEAD ile şifrelenir.
+8. B: Biri kırılsa bile diğeri anahtarı korur.
+9. C: Ayrıca özel donanım ister ve mesafesi sınırlıdır.
+10. D: RSA'yı büyütmek işe yaramaz, NIST bütün boyutları aynı takvime bağladı.

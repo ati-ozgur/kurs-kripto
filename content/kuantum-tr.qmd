@@ -1,0 +1,466 @@
+# Kuantum ve Kriptografi
+
+Önceki bölümlerde "kuantum bilgisayar bunu kırar" sözüyle birkaç kez karşılaştık.
+Bu bölümde neyin kırıldığını, neyin kırılmadığını ve bugünden ne yapılması gerektiğini göreceğiz.
+
+Bölümün sonunda şunları yapabilmelisiniz:
+
+- Shor ve Grover algoritmalarının hangi şifreleri nasıl etkilediğini açıklamak.
+- "Şimdi topla, sonra çöz" saldırısını ve Mosca eşitsizliğini anlatmak.
+- Kuantum sonrası kriptografi (PQC) ile kuantum anahtar dağıtımını (QKD) ayırt etmek.
+- ML-KEM ile ortak anahtar kurmanın adımlarını bilmek.
+- Hibrit yaklaşımın ve kripto çevikliğin neden önerildiğini açıklamak.
+
+Bölümün üç cümlelik özeti şudur:
+
+1. Yeterince büyük bir kuantum bilgisayar RSA, Diffie-Hellman ve eliptik eğrileri kırar, AES-256'yı kırmaz.
+2. Böyle bir makine henüz yok, ama bugün kaydedilen veri ileride çözülebilir.
+3. Çözüm daha fazla kuantum değil, sıradan bilgisayarlarda çalışan yeni algoritmalardır.
+
+## Kuantum bilgisayar nedir?
+
+Klasik bir bit ya 0 ya 1'dir.
+Bir **kübit** ise ölçülene kadar ikisinin birleşimi olan bir durumda bulunabilir.
+$n$ kübitin durumunu yazmak için $2^n$ sayı gerekir.
+
+Bu, "bütün olasılıkları aynı anda dener" demek **değildir**.
+Ölçüm yapıldığında yalnızca tek bir sonuç okunur.
+Kuantum algoritmalarının ustalığı, dalgalar gibi **girişim** kullanarak yanlış cevapların birbirini götürmesini, doğru cevabın ise güçlenmesini sağlamaktır.
+Bu da yalnızca özel yapısı olan problemlerde işe yarar.
+
+Kuantum bilgisayar genel amaçlı bir hızlandırıcı değildir.
+Bir web sunucusunu ya da veritabanını hızlandırmaz.
+
+### Fiziksel ve mantıksal kübit {#kuantum-mantiksal}
+
+Bugünkü kübitler hatalıdır: kabaca her 1.000 işlemde bir hata yaparlar.
+RSA'yı kırmak ise milyarlarca hatasız işlem ister.
+
+Çözüm **kuantum hata düzeltmedir**: çok sayıda hatalı **fiziksel kübit** bir araya getirilip tek bir güvenilir **mantıksal kübit** oluşturulur.
+En yaygın yöntemde bir mantıksal kübit için yüzlerce ila binlerce fiziksel kübit gerekir.
+
+::: {.callout-tip}
+## Kübit haberi okurken
+
+1. Fiziksel kübit mi, mantıksal kübit mi?
+2. Hata oranı ne kadar?
+3. Hatalar düzeltiliyor mu, yoksa yalnızca tespit mi ediliyor?
+
+1.000 gürültülü kübit, 1.000 mantıksal kübit değildir.
+:::
+
+## Shor: açık anahtarlı kriptografinin sonu {#kuantum-shor}
+
+Peter Shor'un 1994'te bulduğu algoritma, hem çarpanlara ayırmayı hem de ayrık logaritmayı verimli biçimde çözer.
+Bugün yaygın kullanılan açık anahtarlı algoritmaların hepsi bu iki problemden birine dayanır.
+
+| Algoritma | Kullanım | Shor sonrası |
+|---|---|---|
+| RSA | Şifreleme, imza | Kırılır |
+| Diffie-Hellman, DSA | Anahtar değişimi, imza | Kırılır |
+| ECDH, X25519 | Anahtar değişimi | Kırılır |
+| ECDSA, Ed25519 | İmza | Kırılır |
+
+Anahtarı büyütmek çözüm değildir.
+Klasik bir saldırıda birkaç bit eklemek işi katlarken, Shor'un maliyeti anahtar boyutuyla çok daha yavaş artar.
+
+### Fikir: periyot bulmak
+
+Shor, çarpanlara ayırma problemini bir **periyot bulma** problemine çevirir.
+$a$ sayısının mod $n$ kuvvetleri bir süre sonra tekrar eder.
+Örneğin $n = 15$ ve $a = 7$ için:
+
+$$7^1 = 7, \quad 7^2 = 4, \quad 7^3 = 13, \quad 7^4 = 1, \quad 7^5 = 7, \ldots \pmod{15}$$
+
+Periyot $r = 4$'tür.
+$r$ çiftse ve $a^{r/2} \not\equiv -1 \pmod n$ ise çarpanlar kolayca bulunur:
+
+$$\text{EBOB}(7^2 - 1, 15) = \text{EBOB}(48, 15) = 3 \qquad \text{EBOB}(7^2 + 1, 15) = \text{EBOB}(50, 15) = 5$$
+
+Klasik bilgisayar için zor olan tek adım, büyük $n$ değerlerinde periyodu bulmaktır.
+Kuantum bilgisayar, girişim sayesinde tam da bu adımı hızlandırır.
+Geri kalan hesap sıradan bilgisayarda yapılır.
+
+### Python ile RSA'yı kırmak
+
+Aşağıdaki kodda periyot, kuantum bilgisayar yerine tek tek denenerek bulunuyor.
+Sayılar küçük olduğu için bu mümkün.
+Son kısımda, asimetrik şifreleme bölümündeki RSA örneği kırılıyor.
+
+```{.python code-line-numbers="true"}
+{{< include src/shor_oyuncak.py >}}
+```
+
+Çıktı:
+
+```text
+15 = (2, 4, 3, 5)
+a=3, periyot=260, p=61, q=53
+ozel anahtar: 2753  mesaj: 65
+```
+
+Elmas yalnızca açık anahtarı ve şifreli metni kullanarak özel anahtarı ve mesajı buldu.
+
+### Alıştırma: periyottan çarpanlara {#kuantum-shor-alistirma}
+
+1. $n = 15$ ve $a = 2$ için periyodu bulun ve 15'i çarpanlarına ayırın.
+2. $a = 14$ seçilirse ne olur?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $2^1 = 2$, $2^2 = 4$, $2^3 = 8$, $2^4 = 16 \equiv 1$, yani $r = 4$.
+   $\text{EBOB}(4 - 1, 15) = 3$ ve $\text{EBOB}(4 + 1, 15) = 5$.
+2. $14^2 = 196 \equiv 1$, yani $r = 2$.
+   Ancak $14^{1} \equiv -1 \pmod{15}$ olduğu için yöntem işe yaramaz.
+   Başka bir $a$ seçilip yeniden denenir.
+:::
+
+## Grover: simetrik kriptografi ayakta {#kuantum-grover}
+
+Lov Grover'ın 1996'daki algoritması, $N$ seçenek arasında aramayı yaklaşık $\sqrt{N}$ adıma indirir.
+AES-128 için bu, $2^{128}$ yerine $2^{64}$ adım demektir.
+
+Kulağa kötü gelse de uygulamada tehdit sınırlıdır:
+
+- **Adımlar sıralıdır.**
+  Her adım 1 mikrosaniye sürse bile $2^{64}$ adım yaklaşık 585 bin yıl eder.
+- **Paralelleştirmek verimsizdir.**
+  100 makine işi 100 kat değil, yalnızca 10 kat hızlandırır.
+- **Her adım pahalıdır.**
+  Hata düzeltmeli kübitlerle tam bir AES devresi çalıştırılır.
+
+| Algoritma | Durum | Öneri |
+|---|---|---|
+| AES-128 | Çoğu kullanım için yeterli | Uzun ömürlü verilerde AES-256 |
+| AES-256 | Güvenli | Kullanmaya devam |
+| SHA-256 | Çoğu kullanım için güvenli | Yüksek güvence için SHA-384 |
+
+Kısacası Shor bir kırılma, Grover ise bir tıraştır.
+
+## Şimdi topla, sonra çöz {#kuantum-topla}
+
+Kuantum bilgisayar henüz yoksa neden acele ediyoruz?
+
+{{< include diagrams/kuantum-topla-coz.mermaid >}}
+
+Elmas bugün okuyamadığı trafiği kaydedip saklayabilir.
+Yıllar sonra kuantum bilgisayarla anahtar değişimini kırar ve bütün kaydı okur.
+Buna **şimdi topla, sonra çöz** (*harvest now, decrypt later*) denir.
+
+| | Şifreleme | İmza |
+|---|---|---|
+| **Risk ne zaman başlar?** | Bugün: trafik kaydedilebilir | Kuantum bilgisayar çıkınca: sahte imza atılabilir |
+| **İşin aciliyeti** | Anahtar değişimi hemen değişmeli | Hazırlık bugün başlamalı, çünkü geçiş yıllar sürer |
+
+### Mosca eşitsizliği {#kuantum-mosca}
+
+Michele Mosca'nın basit kuralı, geç kalıp kalmadığımızı söyler:
+
+$$X + Y > Z \quad \text{ise risk altındasınız}$$
+
+- $X$: verinin gizli kalması gereken süre
+- $Y$: yeni algoritmalara geçiş süresi
+- $Z$: kuantum bilgisayarın çıkmasına kalan süre
+
+### Alıştırma: geç mi kaldık? {#kuantum-mosca-alistirma}
+
+$Z = 12$ yıl varsayalım.
+
+1. Bir hastane, kayıtlarını 20 yıl gizli tutmak zorunda ve geçişi 4 yıl sürecek.
+2. Bir haber sitesi, yayımlanmamış haberlerini 1 hafta gizli tutuyor ve geçişi 2 yıl sürecek.
+3. Hastane geçişi hiç zaman kaybetmeden bugün bitirse sorun tamamen çözülür mü?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $20 + 4 = 24 > 12$, hastane risk altında.
+   Aradaki fark 12 yıl.
+2. Yaklaşık $2 < 12$, acil bir risk yok.
+3. Hayır.
+   Bugünden sonraki trafik korunur, ama daha önce kaydedilmiş olan trafik geri alınamaz.
+:::
+
+## Ne zaman? {#kuantum-ne-zaman}
+
+RSA veya ECC'yi kırabilecek büyüklükte bir makineye **kriptografik olarak anlamlı kuantum bilgisayar (CRQC)**, onun ortaya çıkacağı güne de **Q-Day** denir.
+Tarihini kimse bilmiyor, ama gereken kaynak tahminleri hızla düşüyor.
+
+| Yıl | Çalışma | Hedef | Tahmin |
+|---|---|---|---|
+| 2019 | Gidney ve Ekerå | RSA-2048 | 20 milyon fiziksel kübit, 8 saat |
+| 2025 | Gidney | RSA-2048 | 1 milyondan az, bir haftadan kısa |
+| Şubat 2026 | Pinnacle | RSA-2048 | 100 binden az |
+| Mart 2026 | Google | 256 bit eliptik eğri | 500 binden az, dakikalar |
+
+Bu tahminler gerçekleşmiş saldırılar değil, kâğıt üzerindeki tasarımlardır.
+En düşük olanlar, büyük ölçekte henüz gösterilmemiş hata düzeltme yöntemlerine dayanıyor.
+Tek tek sayıları kesin saymamalı, ama **yönü** ciddiye almalıyız.
+
+Karşılaştırma için: Google'ın 2024'te tanıttığı Willow çipi 105 fiziksel kübitlidir.
+
+Global Risk Institute'un 2025 anketinde 26 uzmanın verdiği ortalama olasılıklar şöyledir:
+
+| Süre | CRQC olasılığı |
+|---|---|
+| 10 yıl içinde | %28-49 |
+| 15 yıl içinde | %51-70 |
+
+Aralık, cevapların kötümser ya da iyimser yorumlanmasından geliyor.
+Bu bir ölçüm değil, uzman görüşüdür.
+
+## Kuantum sonrası kriptografi (PQC) {#kuantum-pqc}
+
+**Kuantum sonrası kriptografi**, sıradan bilgisayarlarda çalışan, ama kuantum bilgisayarların da çözemediği düşünülen problemlere dayanan algoritmalardır.
+Geçiş için yeni bir donanım değil, çoğunlukla bir yazılım güncellemesi gerekir.
+
+| Dayandığı problem | Örnekler |
+|---|---|
+| Kafesler | ML-KEM, ML-DSA, FN-DSA |
+| Özet fonksiyonları | SLH-DSA, LMS, XMSS |
+| Hata düzeltme kodları | HQC |
+
+ABD standartlar kurumu NIST, 2016'da herkese açık bir yarışma başlattı.
+Aralık 2026 itibarıyla durum şöyle:
+
+| Standart | Algoritma (eski adı) | Amaç | Durum |
+|---|---|---|---|
+| FIPS 203 | ML-KEM (Kyber) | Anahtar değişimi | Yayımlandı, 2024 |
+| FIPS 204 | ML-DSA (Dilithium) | İmza | Yayımlandı, 2024 |
+| FIPS 205 | SLH-DSA (SPHINCS+) | İmza, en temkinli seçenek | Yayımlandı, 2024 |
+| FIPS 206 | FN-DSA (Falcon) | Küçük imza | Hazırlanıyor |
+| Henüz yok | HQC | Yedek anahtar değişimi | 2025'te seçildi |
+
+### Kafes tabanlı şifrelemenin fikri {#kuantum-lwe}
+
+$s$ gizli bir sayı olsun ve şu denklemler verilsin (mod 17):
+
+$$3s = 15 \qquad\qquad 7s = 1$$
+
+Bir öğrenci $s = 5$ olduğunu hemen bulur.
+Şimdi her sonuca küçük, gizli bir **hata** ekleyelim ve denklem sayısı ile bilinmeyen sayısını yüzlere çıkaralım.
+Bildiğimiz yöntemler hataları büyüttüğü için işe yaramaz.
+**Hatalarla öğrenme** (*Learning With Errors*, **LWE**) adı verilen bu problem için, kuantum bilgisayarda bile verimli bir çözüm bilinmiyor.
+
+Şifreleme bu denklemlerle yapılır:
+
+- **Açık anahtar:** Hatalı denklemler.
+- **Özel anahtar:** $s$.
+- **Şifreleme:** Rastgele seçilen denklemler toplanır.
+  Bit 1 ise sonuca modülün yarısı eklenir.
+- **Çözme:** $s$ bilindiğinde geriye yalnızca küçük bir hata kalır.
+  Sonuç 0'a yakınsa bit 0, modülün yarısına yakınsa bit 1'dir.
+
+```{.python code-line-numbers="true"}
+{{< include src/lwe_oyuncak.py >}}
+```
+
+Çıktı `True` olur: hatalar küçük olduğu için bütün bitler doğru çözüldü.
+ML-KEM aynı fikrin çok daha verimli ve güvenli bir biçimidir.
+
+### Alıştırma: hatalı denklemlerle bir bit {#kuantum-lwe-alistirma}
+
+Mod 17'de $s = 5$ olsun.
+Açık anahtar iki denklemden oluşuyor: $(a_1, b_1) = (3, 16)$ ve $(a_2, b_2) = (7, 1)$.
+Modülün yarısı olarak 8 alınıyor.
+
+1. Her denklemdeki hata nedir?
+2. Ayşe iki denklemi toplayıp 1 bitini şifreliyor.
+   $u = a_1 + a_2$ ve $v = b_1 + b_2 + 8$ nedir?
+3. Burak $v - u \cdot s$ değerini hesaplıyor.
+   Hangi biti buluyor?
+
+::: {.callout-tip collapse="true"}
+## Cevaplar
+
+1. $3 \cdot 5 = 15$, hata $16 - 15 = 1$.
+   $7 \cdot 5 = 35 \equiv 1$, hata 0.
+2. $u = 10$ ve $v = 16 + 1 + 8 = 25 \equiv 8$.
+3. $8 - 50 = -42 \equiv 9 \pmod{17}$.
+   9 sayısı 8'e çok yakın, 0'a uzaktır, bu yüzden bit 1'dir.
+:::
+
+### KEM: kilitli kutu göndermek {#kuantum-kem}
+
+ML-KEM bir **anahtar kapsülleme mekanizmasıdır (KEM)** ve Diffie-Hellman'ın yerini alır.
+
+{{< include diagrams/kuantum-kem.mermaid >}}
+
+Diffie-Hellman'da iki taraf da sırra katkı yapar.
+KEM'de ise Burak, Ayşe'nin açık anahtarıyla kilitli bir kutu hazırlar ve kutuyu yalnızca Ayşe açabilir.
+Ortaya çıkan $K$, AES-GCM gibi bir AEAD'in anahtarı olarak kullanılır.
+
+```python
+from kyber_py.ml_kem import ML_KEM_768
+
+ek, dk = ML_KEM_768.keygen()        # Ayşe
+K_burak, c = ML_KEM_768.encaps(ek)  # Burak
+K_ayse = ML_KEM_768.decaps(dk, c)   # Ayşe
+print(K_ayse == K_burak)            # True
+```
+
+`content/src/pqc_demo.py` dosyasında ML-KEM, hibrit anahtar değişimi ve ML-DSA örnekleri birlikte bulunur.
+`kyber-py` ve `dilithium-py` yalnızca eğitim içindir, gerçek sistemlerde OpenSSL 3.5 ve sonrası veya liboqs kullanılır.
+
+### Bedeli: hız değil, boyut {#kuantum-boyut}
+
+Anahtar değişiminde gönderilen veri (bayt):
+
+| Algoritma | Açık anahtar | Karşılık |
+|---|---|---|
+| X25519 | 32 | 32 |
+| ML-KEM-512 | 800 | 768 |
+| ML-KEM-768 | 1184 | 1088 |
+| ML-KEM-1024 | 1568 | 1568 |
+
+İmza (bayt):
+
+| Algoritma | Açık anahtar | İmza |
+|---|---|---|
+| Ed25519 | 32 | 64 |
+| ML-DSA-44 | 1312 | 2420 |
+| ML-DSA-65 | 1952 | 3309 |
+| ML-DSA-87 | 2592 | 4627 |
+
+Bir bağlantıda tek bir anahtar değişimi vardır, ama sertifika zincirinde birden fazla imza bulunur.
+Bu yüzden asıl boyut sorunu imzalardadır.
+
+## Hibrit yaklaşım ve kripto çeviklik {#kuantum-hibrit}
+
+Yeni algoritmalar daha az sınanmıştır.
+Ya içlerinden biri kırılırsa?
+
+{{< include diagrams/kuantum-hibrit.mermaid >}}
+
+**Hibrit** yaklaşımda iki sır birlikte kullanılır ve Elmas'ın ikisini de kırması gerekir:
+
+- Kuantum bilgisayar X25519'u kırarsa ML-KEM korur.
+- ML-KEM'de bir kusur çıkarsa X25519 korur.
+
+Tarayıcılarda bunun adı `X25519MLKEM768`'dir.
+
+### Bu korku boşuna değil {#kuantum-kirilan-adaylar}
+
+- **SIKE (2022):** NIST sürecinin dördüncü turuna kalmış bir adaydı.
+  Kuantum bilgisayar gerekmeden, tek bir işlemci çekirdeğiyle yaklaşık bir saatte kırıldı.
+- **HAWK (2026):** İmza yarışmasının üçüncü turundaydı.
+  Anthropic araştırmacıları, bir yapay zekâ modelinin yardımıyla yapısında gözden kaçmış bir simetri buldu.
+  Küçük sürümü uygulamada kırıldı ve ekibi HAWK'u yarışmadan çekti.
+
+İkisi de henüz standart olmamıştı, yani açık inceleme süreci işe yaradı.
+Yine de iki ders çıkar: farklı matematik problemlerine dayanan seçenekler bulundurulmalı ve algoritmalar kolayca değiştirilebilmelidir.
+
+### Kripto çeviklik
+
+**Kripto çeviklik** (*crypto-agility*), algoritmayı sistemi yeniden tasarlamadan değiştirebilmektir.
+
+```python
+# Kötü: algoritma koda gömülü
+anahtar = x25519_uret()
+
+# İyi: algoritma ayardan gelir
+kem = kripto.kem(ayar["kem"])       # "X25519MLKEM768"
+anahtar = kem.uret()
+```
+
+## Bugün neredeyiz? {#kuantum-bugun}
+
+Geçişin iki yarısı çok farklı hızlarda ilerliyor:
+
+| | Durum (2026 sonu) |
+|---|---|
+| **Şifreleme** | Cloudflare'e gelen kullanıcı trafiğinin yaklaşık %73'ü hibrit anahtar değişimi kullanıyor |
+| **Kimlik doğrulama** | Haziran 2026'da taranan 32.011 popüler alan adının hiçbirinde PQC sertifikası yoktu |
+
+Tarayıcılar, işletim sistemleri ve mesajlaşma uygulamaları anahtar değişimini büyük ölçüde değiştirdi.
+Sertifikalar, imzalı güncellemeler ve akıllı kartlar ise asıl zor kısım.
+
+::: {.callout-note}
+## Kendiniz görün
+
+1. Chrome veya Edge'de `cloudflare.com` adresini açın.
+2. F12 ile geliştirici araçlarını açıp güvenlik (Security) sekmesine geçin.
+3. Anahtar değişiminde `X25519MLKEM768` yazdığını görün.
+4. Aynı sayfadaki sertifikanın hâlâ RSA veya ECDSA ile imzalandığına dikkat edin.
+5. Kendi kurumunuzun sitesiyle karşılaştırın.
+:::
+
+## Kuantum anahtar dağıtımı (QKD) farklı bir şeydir {#kuantum-qkd}
+
+**QKD**, anahtarı tek tek fotonlarla gönderir.
+Elmas fotonları ölçerse durumlarını bozar ve hata oranı yükselir, böylece dinleme fark edilir.
+Güvenliği matematiksel bir probleme değil, fizik yasalarına dayanır.
+
+| | PQC | QKD |
+|---|---|---|
+| **Çalıştığı yer** | Sıradan bilgisayarlar ve internet | Özel donanım, fiber veya uydu |
+| **Mesafe** | Sınırsız | Sınırlı, uzun hatlarda güvenilir ara noktalar gerekir |
+| **Kimlik doğrulama** | İmza algoritmaları var | Yok, ayrıca sağlanmalı |
+| **Rolü** | Ana çözüm | Dar kullanım alanı |
+
+ABD'de NSA, ulusal güvenlik sistemleri için QKD önermiyor.
+İngiltere'de NCSC, kamu ve askerî uygulamalarda QKD kullanımını desteklemeyeceğini açıkladı.
+
+**Kuantum rastgele sayı üreteçleri (QRNG)** de sık karıştırılır.
+İyi bir rastgelelik kaynağı olabilirler, ama Shor'a karşı hiçbir şey yapmazlar.
+Kusursuz rastgele üretilmiş bir RSA anahtarı da kırılır.
+
+### Kripto paralar
+
+Bitcoin ve benzeri sistemler, sahipliği eliptik eğri imzalarıyla kanıtlar.
+Açık anahtarı deftere yazılmış bir adresin özel anahtarı, Shor ile hesaplanabilir.
+Defter silinemediği için bu anahtarlar sonsuza kadar görünür kalır.
+Bu yüzden adreslerin yeniden kullanılmaması önerilir.
+
+## Geçiş takvimleri {#kuantum-takvim}
+
+| Kurum | Tarih | Ne olacak? |
+|---|---|---|
+| NIST (ABD) | 2030 sonrası | RSA ve ECC önerilmiyor |
+| | 2035 sonrası | RSA ve ECC yasak |
+| NSA (ABD, CNSA 2.0) | 1 Ocak 2027 | Ulusal güvenlik sistemlerinde yeni alımlar uyumlu olmalı |
+| | 2030 sonu | Desteklemeyen ekipman kullanımdan kalkıyor |
+| Avrupa Birliği | 2026 sonu | Üye ülkeler geçişe başlıyor |
+| | 2030 sonu | Kritik altyapılar tamamlanıyor |
+| İngiltere (NCSC) | 2028, 2031, 2035 | Envanter ve plan, öncelikli geçişler, tam geçiş |
+
+"RSA-3072'ye geçeriz, yeter" planı artık işe yaramaz: NIST bütün RSA boyutlarını aynı takvime bağladı.
+
+**Türkiye'de** Millî İstihbarat Akademisi, Aralık 2026'da 2027-2035 dönemi için üç aşamalı bir yol haritası önerdi.
+İlk aşamada ulusal bir geçiş programı, şifreleme envanteri ve pilot uygulamalar yer alıyor.
+Bu bir öneridir, bu bölüm yazılırken bağlayıcı bir resmî takvime rastlamadık.
+
+### Bir kurum nereden başlamalı?
+
+1. **Envanter:** Hangi sistemde hangi algoritma, anahtar ve sertifika var?
+2. **Öncelik:** Uzun süre gizli kalacak veriler ve uzun ömürlü cihazlar önce gelir.
+3. **Hibrit anahtar değişimi:** TLS ve VPN'de açılır.
+4. **İmzalar:** Sertifikalar ve güncelleme imzaları için plan yapılır.
+5. **Tedarikçiler:** Sözleşmelere PQC desteği ve tarihli yol haritası eklenir.
+6. **Simetrik taraf:** Uzun ömürlü veriler için AES-256 kullanılır.
+
+Temel güvenlik ise beklemez.
+Bugünkü ihlallerin çoğu kuantumdan değil, çalınan parolalardan, yamasız sistemlerden ve yanlış yapılandırmadan geliyor.
+RSA'nın mucitlerinden Adi Shamir'in dediği gibi, kriptografi genellikle kırılmaz, etrafından dolaşılır.
+
+## Bölüm özeti {#kuantum-bolum-ozeti}
+
+- **Shor:** RSA, Diffie-Hellman ve eliptik eğrileri kırar, anahtarı büyütmek çözüm değildir.
+- **Grover:** Simetrik şifreleri yalnızca zayıflatır, AES-256 güvenlidir.
+- **Şimdi topla, sonra çöz:** Uzun süre gizli kalacak veri için risk bugün başlamıştır.
+- **PQC:** ML-KEM anahtar değişimi, ML-DSA ve SLH-DSA imza içindir, sıradan bilgisayarda çalışır.
+- **Hibrit:** Klasik ve yeni algoritma birlikte kullanılır, ikisi de kırılmadan anahtar bulunamaz.
+- **QKD:** PQC'nin yerini tutmaz, kimlik doğrulama sağlamaz.
+- **Eylem:** İlk adım kriptografik envanterdir, takvimler 2030 ve 2035'te birleşiyor.
+
+## İleri okuma {#kuantum-ileri-okuma}
+
+- P. Shor (1994), *Algorithms for Quantum Computation: Discrete Logarithms and Factoring*
+- L. Grover (1996), *A Fast Quantum Mechanical Algorithm for Database Search*
+- [NIST Post-Quantum Cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography): FIPS 203, 204 ve 205
+- NIST IR 8547 (2026), [Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final)
+- C. Gidney (2025), [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917)
+- [The Pinnacle Architecture](https://arxiv.org/abs/2602.11457) (2026): RSA-2048 için 100 binden az kübit
+- Global Risk Institute, [Quantum Threat Timeline Report 2025](https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/)
+- W. Castryck, T. Decru (2022), [An Efficient Key Recovery Attack on SIDH](https://eprint.iacr.org/2022/975)
+- NCSC, [Timelines for migration to post-quantum cryptography](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) ve [Quantum networking technologies](https://www.ncsc.gov.uk/whitepaper/quantum-networking-technologies)
