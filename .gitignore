@@ -1,3 +1,5 @@
+site_libs/*
+denemeler/*
 *.tex
 .quarto/*
 _book/*
