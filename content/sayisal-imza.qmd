@@ -21,7 +21,7 @@ Farkında olmadan her gün çok sayıda sayısal imza doğrularız:
 | **Pasaport** | Çipteki veriler, devlet tarafından |
 | **Banka kartı** | Çipli ödemede kart verileri |
 | **E-posta** | DKIM ile, gönderen alan adı tarafından |
-| **Git ve GitHub** | Commit ve etiketler |
+| **Git ve GitHub** | Commit ve etiketler (isteğe bağlı) |
 | **Kripto paralar** | Her işlem, paranın sahibi tarafından |
 
 ### Islak imza ve sayısal imza
